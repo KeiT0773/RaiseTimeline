@@ -1,14 +1,77 @@
-/* 全画面に共通する最小限の基本スタイル。
-   画面ごとのスタイルは CSS Modules（*.module.css）に書く（技術スタック 4.）。
-   配色などは認証画面の Issue で mock/style.css から移す。 */
+/* 全画面に共通する基本スタイル（配色は mock/style.css から移したもの）。
+   画面ごとのスタイルは CSS Modules（*.module.css）に書く（技術スタック 4.）。 */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --text: #0f1419;
+  --muted: #536471;
+  --border: #e1e6ea;
+  --primary: #1d9bf0;
+  --primary-hover: #1a8cd8;
+  --danger: #e0245e;
+  --like: #f91880;
+  --success-bg: #e8f7ee;
+  --success-text: #146c2e;
+  --error-bg: #fdecef;
+  --error-text: #b3123f;
+  --hover: #f7f9f9;
+  --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f14;
+    --surface: #15202b;
+    --text: #e7e9ea;
+    --muted: #8b98a5;
+    --border: #2f3b47;
+    --primary: #1d9bf0;
+    --primary-hover: #4cb0f5;
+    --hover: #1c2a38;
+    --success-bg: #0f2e1d;
+    --success-text: #7ee2a8;
+    --error-bg: #3a1220;
+    --error-text: #ff8fb0;
+  }
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
-  line-height: 1.5;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Hiragino Kaku Gothic ProN',
+    'Meiryo',
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
 }

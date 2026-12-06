@@ -1,0 +1,33 @@
+.home {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+}
+
+.title {
+  font-size: 22px;
+  margin: 0 0 12px;
+  color: var(--success-text);
+}
+
+.logout {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface);
+}
+
+.logout:not(:disabled):hover {
+  background: var(--hover);
+}

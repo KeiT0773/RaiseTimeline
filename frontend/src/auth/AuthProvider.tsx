@@ -1,0 +1,50 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { fetchMe, logout, type User } from '../api/auth';
+import { AuthContext } from './authContext';
+
+/**
+ * ログイン状態を画面全体に配る。
+ * 起動時に GET /api/auth/me を呼び、ログイン中かどうかを確かめる。この応答で CSRF のトークン
+ * （XSRF-TOKEN の Cookie）も受け取るので、ログインなどの POST はこの後に呼べる（API 設計書 2.3・3.6）。
+ * アクセストークンが期限切れでも、apiFetch がトークンを更新してやり直す。
+ */
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetchMe()
+      .then((me) => {
+        if (active) setUser(me);
+      })
+      .catch(() => {
+        // 401（未ログイン）・通信の失敗のどちらも未ログインとして扱う
+        if (active) setUser(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const signIn = useCallback((u: User) => setUser(u), []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await logout();
+    } finally {
+      // API が失敗しても、画面は未ログインの状態に戻す
+      setUser(null);
+    }
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, signIn, signOut }),
+    [user, loading, signIn, signOut],
+  );
+
+  return <AuthContext value={value}>{children}</AuthContext>;
+}
