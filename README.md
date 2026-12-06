@@ -16,7 +16,7 @@ Web アプリケーション開発の流れ（要件定義 → 設計 → 実装
 
 ## 起動手順
 
-> 現時点では、画面は「準備中」の表示だけです。ログイン・新規登録は次の実装で使えるようになります。
+> 現時点では、新規登録・ログイン・ログアウトまで使えます。ログイン後は仮の「ログイン成功」画面が表示され、タイムラインなどは今後の実装で追加します。
 
 必要なもの：[JDK 21](https://adoptium.net/)、[Node.js 24](https://nodejs.org/)、[Docker Desktop](https://www.docker.com/products/docker-desktop/)。PostgreSQL は PC に入れず、Docker のコンテナで動かします。
 
