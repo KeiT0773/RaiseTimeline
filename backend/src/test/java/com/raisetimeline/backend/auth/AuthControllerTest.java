@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -309,6 +310,23 @@ class AuthControllerTest {
 					.as(path)
 					.hasStatus(HttpStatus.FORBIDDEN);
 		}
+	}
+
+	@Test
+	void ログイン中でもCSRFのトークンが無い状態を変える要求は403になる() {
+		// アクセストークンは Cookie で送るため、ブラウザが他のサイトからの要求にも自動で付ける。
+		// トークンを持つ要求も CSRF の検査から外してはならない（Issue #13）
+		Cookie access = new Cookie(AuthCookies.ACCESS_TOKEN,
+				accessToken(signup("Hanako", "山田花子", "hanako@example.com", PASSWORD, PASSWORD)));
+
+		for (HttpMethod method : new HttpMethod[] {HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE}) {
+			assertThat(mvc.method(method).uri("/api/posts").cookie(access))
+					.as(method.name())
+					.hasStatus(HttpStatus.FORBIDDEN);
+		}
+		// トークンを付ければ CSRF の検査を通る（/api/posts はまだ無いため 404）
+		assertThat(mvc.post().uri("/api/posts").cookie(access).with(withToken(xsrf)))
+				.hasStatus(HttpStatus.NOT_FOUND);
 	}
 
 	@Test
