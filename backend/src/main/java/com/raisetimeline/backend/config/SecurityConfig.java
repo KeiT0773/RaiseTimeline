@@ -7,6 +7,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.ObjectPostProcessor;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -52,7 +53,20 @@ public class SecurityConfig {
 				// X-XSRF-TOKEN ヘッダーの値を照合するハンドラーをまとめて設定する。
 				// 状態を変える要求（POST / PUT / PATCH / DELETE）でトークンが合わなければ 403 になる。
 				// トークンは Cookie に置くので、セッションを作らない設定と両立する。
-				.csrf(csrf -> csrf.spa())
+				//
+				// oauth2ResourceServer() は「アクセストークンを持つ要求」を CSRF の検査から自動で外す。
+				// 本来アクセストークンは Authorization ヘッダーで送られ、ブラウザが自動では付けないため。
+				// 本アプリはアクセストークンを Cookie で送るので、ブラウザは他のサイトからの要求にも自動で付ける。
+				// そのため後処理で判定条件を既定（GET・HEAD・TRACE・OPTIONS 以外はすべて検査）に戻し、この除外を無効にする。
+				// 後処理は除外を組み込んだ判定条件が設定された後に呼ばれる（Issue #13）。
+				.csrf(csrf -> csrf.spa()
+						.withObjectPostProcessor(new ObjectPostProcessor<CsrfFilter>() {
+							@Override
+							public <O extends CsrfFilter> O postProcess(O filter) {
+								filter.setRequireCsrfProtectionMatcher(CsrfFilter.DEFAULT_CSRF_MATCHER);
+								return filter;
+							}
+						}))
 				// 最初の GET（/api/auth/me など）でも XSRF-TOKEN の Cookie が届くようにする
 				.addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
 				.formLogin(AbstractHttpConfigurer::disable)
