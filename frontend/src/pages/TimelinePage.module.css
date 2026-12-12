@@ -57,3 +57,24 @@
 .outline:hover {
   background: var(--hover);
 }
+
+/* 新着のお知らせ（timeline.md F-25） */
+.newPosts {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.newPostsButton {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.newPostsButton:hover {
+  background: var(--hover);
+}
