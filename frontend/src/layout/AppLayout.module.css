@@ -67,6 +67,17 @@
   cursor: not-allowed;
 }
 
+/* ヘッダーのすぐ下の差し込み口（headerSlot.ts）。ヘッダーと一緒に画面上部に固定される。
+   高さを持たず、下の一覧の操作を邪魔しない（中身だけがクリックを受け取る） */
+.slot {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 0;
+  pointer-events: none;
+}
+
 .main {
   max-width: 640px;
   margin: 0 auto;
