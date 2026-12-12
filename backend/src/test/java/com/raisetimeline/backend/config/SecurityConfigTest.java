@@ -63,9 +63,9 @@ class SecurityConfigTest {
 	@Test
 	@WithMockUser
 	void CSRFのトークンがあれば403にはならない() {
-		// /api/posts はまだ無いため 404 になる。403 ではないので、CSRF の検査は通過している
+		// 本文を付けていないため 400 になる。403 ではないので、CSRF の検査は通過している
 		assertThat(mvc.post().uri("/api/posts").with(withToken(CsrfSupport.fetchToken(mvc))))
-				.hasStatus(HttpStatus.NOT_FOUND);
+				.hasStatus(HttpStatus.BAD_REQUEST);
 	}
 
 	@Test

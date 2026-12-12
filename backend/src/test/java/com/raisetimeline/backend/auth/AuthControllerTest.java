@@ -324,9 +324,9 @@ class AuthControllerTest {
 					.as(method.name())
 					.hasStatus(HttpStatus.FORBIDDEN);
 		}
-		// トークンを付ければ CSRF の検査を通る（/api/posts はまだ無いため 404）
+		// トークンを付ければ CSRF の検査を通る（本文を付けていないため 400）
 		assertThat(mvc.post().uri("/api/posts").cookie(access).with(withToken(xsrf)))
-				.hasStatus(HttpStatus.NOT_FOUND);
+				.hasStatus(HttpStatus.BAD_REQUEST);
 	}
 
 	@Test

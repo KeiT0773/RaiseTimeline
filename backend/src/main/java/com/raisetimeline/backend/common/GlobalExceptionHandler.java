@@ -61,4 +61,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "メールアドレスまたはパスワードが正しくありません");
 	}
 
+	/** 要求の値の誤り（400）。項目ごとのエラーを伴わないもの（一覧のカーソルの形式の誤りなど）。 */
+	@ExceptionHandler(BadRequestException.class)
+	public ProblemDetail handleBadRequest(BadRequestException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	/** 他人のデータの変更（403）。 */
+	@ExceptionHandler(ForbiddenException.class)
+	public ProblemDetail handleForbidden(ForbiddenException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+	}
+
+	/** 対象が存在しない（404）。 */
+	@ExceptionHandler(NotFoundException.class)
+	public ProblemDetail handleNotFound(NotFoundException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+	}
+
 }
