@@ -87,6 +87,104 @@ describe('TimelinePage 新着のお知らせ（F-25）', () => {
     expect(screen.queryByRole('button', { name: /新しい投稿 .* を表示/ })).not.toBeInTheDocument();
   });
 
+  it('押すと画面をなめらかに先頭までスクロールする', async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo;
+    stubApi({
+      ...AUTH,
+      'GET /api/posts': page([FIRST]),
+      'GET /api/posts/new-count?after=head-1': { status: 200, body: { count: 1 } },
+    });
+    renderApp('/');
+    await screen.findByText('最初からある投稿');
+    await waitInterval();
+
+    await user.click(await screen.findByRole('button', { name: '↑ 新しい投稿 1 件を表示' }));
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+  });
+
+  it('動きを減らす設定では、なめらかにせずに先頭へ戻る', async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+    }));
+    stubApi({
+      ...AUTH,
+      'GET /api/posts': page([FIRST]),
+      'GET /api/posts/new-count?after=head-1': { status: 200, body: { count: 1 } },
+    });
+    renderApp('/');
+    await screen.findByText('最初からある投稿');
+    await waitInterval();
+
+    await user.click(await screen.findByRole('button', { name: '↑ 新しい投稿 1 件を表示' }));
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+  });
+
+  it('お知らせは共通ヘッダーの中の差し込み口に出し、読み上げの枠に入れる', async () => {
+    stubApi({
+      ...AUTH,
+      'GET /api/posts': page([FIRST]),
+      'GET /api/posts/new-count?after=head-1': { status: 200, body: { count: 1 } },
+    });
+    renderApp('/');
+    await screen.findByText('最初からある投稿');
+    await waitInterval();
+
+    const notice = await screen.findByRole('button', { name: '↑ 新しい投稿 1 件を表示' });
+    expect(notice.closest('header')).not.toBeNull();
+    expect(notice.closest('[role="status"]')).not.toBeNull();
+  });
+
+  it('[×] で消すと、一覧は変えずにお知らせだけを消し、件数が同じ間は出さない', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubApi({
+      ...AUTH,
+      'GET /api/posts': page([FIRST]),
+      'GET /api/posts/new-count?after=head-1': { status: 200, body: { count: 3 } },
+    });
+    renderApp('/');
+    await screen.findByText('最初からある投稿');
+    await waitInterval();
+    await screen.findByRole('button', { name: '↑ 新しい投稿 3 件を表示' });
+
+    await user.click(screen.getByRole('button', { name: 'お知らせを閉じる' }));
+
+    expect(screen.queryByRole('button', { name: /新しい投稿 .* を表示/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(1);
+
+    await waitInterval();
+
+    expect(countCalls(fetchMock)).toBe(2);
+    expect(screen.queryByRole('button', { name: /新しい投稿 .* を表示/ })).not.toBeInTheDocument();
+  });
+
+  it('[×] で消したあと、件数が増えたらもう一度出す', async () => {
+    const user = userEvent.setup();
+    let count = 3;
+    stubApi({
+      ...AUTH,
+      'GET /api/posts': page([FIRST]),
+      'GET /api/posts/new-count?after=head-1': () => ({ status: 200, body: { count } }),
+    });
+    renderApp('/');
+    await screen.findByText('最初からある投稿');
+    await waitInterval();
+    await user.click(await screen.findByRole('button', { name: 'お知らせを閉じる' }));
+
+    count = 4;
+    await waitInterval();
+
+    expect(
+      await screen.findByRole('button', { name: '↑ 新しい投稿 4 件を表示' }),
+    ).toBeInTheDocument();
+  });
+
   it('21 件以上は「20 件以上」と表示する', async () => {
     stubApi({
       ...AUTH,

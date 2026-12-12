@@ -58,23 +58,85 @@
   background: var(--hover);
 }
 
-/* 新着のお知らせ（timeline.md F-25） */
-.newPosts {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--border);
-  text-align: center;
+/* 新着のお知らせ（timeline.md F-25）。共通ヘッダーの差し込み口（AppLayout の .slot）に描画し、
+   ヘッダーのすぐ下の中央に浮かべる。背景は暗くせず、下の一覧はそのまま操作できる */
+.noticeArea {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
 }
 
-.newPostsButton {
-  border: none;
+.notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 10px;
   border-radius: 999px;
-  padding: 6px 16px;
+  /* 白い文字とのコントラスト比 4.5:1 以上を保つため、--primary（3.0:1）より濃い青にする */
+  background: #1478c2;
+  color: #fff;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  animation: notice-in 0.25s ease-out;
+}
+
+.noticeButton,
+.noticeClose {
+  border: none;
   background: transparent;
-  color: var(--primary);
+  color: inherit;
+  font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
-.newPostsButton:hover {
-  background: var(--hover);
+.noticeButton {
+  min-width: 0;
+  padding: 8px 6px 8px 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.noticeClose {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.noticeButton:hover {
+  text-decoration: underline;
+}
+
+.noticeClose:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.noticeButton:focus-visible,
+.noticeClose:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* OS で動きを減らす設定をしている利用者には、滑り込みを付けない */
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
 }

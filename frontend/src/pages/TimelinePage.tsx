@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router';
 import { fetchTimeline, type Post, type Tab } from '../api/posts';
 import { InfiniteScrollTrigger } from '../components/InfiniteScrollTrigger';
 import { PostCard } from '../components/PostCard';
 import { PostComposer } from '../components/PostComposer';
 import { useNewPostCount } from '../hooks/useNewPostCount';
+import { useHeaderSlot } from '../layout/headerSlot';
 import styles from './TimelinePage.module.css';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -12,6 +14,14 @@ type Status = 'loading' | 'ready' | 'error';
 /** 新着の件数がこれを超えたら「20 件以上」と表示する（timeline.md F-25） */
 const NEW_COUNT_DISPLAY_MAX = 20;
 type MoreStatus = 'idle' | 'loading' | 'error';
+
+/** OS で動きを減らす設定をしているか（そのときはスクロールをなめらかにしない） */
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 /** すでに表示している投稿を除いて、後ろに足す */
 function appendUnique(current: Post[], more: Post[]): Post[] {
@@ -25,6 +35,7 @@ function appendUnique(current: Post[], more: Post[]): Post[] {
  */
 export function TimelinePage() {
   const [searchParams] = useSearchParams();
+  const headerSlot = useHeaderSlot();
   const tab: Tab = searchParams.get('tab') === 'following' ? 'following' : 'all';
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -35,6 +46,8 @@ export function TimelinePage() {
   const [moreStatus, setMoreStatus] = useState<MoreStatus>('idle');
   // 増やすと最新の 20 件を取り直す
   const [reloadCount, setReloadCount] = useState(0);
+  // 新着のお知らせを [×] で消したときの件数。どの一覧（取り直しの回数）に対するものかを一緒に持つ
+  const [dismissed, setDismissed] = useState({ version: 0, count: 0 });
 
   // タブが変わったら、前のタブの投稿を消す（描画中に state を合わせる。React の「props の変化に state を合わせる」書き方）
   const [shownTab, setShownTab] = useState(tab);
@@ -45,6 +58,7 @@ export function TimelinePage() {
     setHeadCursor(null);
     setStatus('loading');
     setMoreStatus('idle');
+    setDismissed({ version: reloadCount, count: 0 });
   }
 
   // タブを切り替えたり取り直したりしたときに、古い要求の応答を捨てるための番号
@@ -80,9 +94,13 @@ export function TimelinePage() {
     enabled: status === 'ready',
   });
 
-  /** 最新の 20 件を取り直して、画面の先頭に戻る（[新しい投稿 N 件を表示]・選択中のタブを押し直したとき） */
+  // [×] で消したときより件数が増えたら、もう一度出す（一覧を取り直したら消した記録は使わない）
+  const dismissedCount = dismissed.version === reloadCount ? dismissed.count : 0;
+  const showNotice = newCount > dismissedCount;
+
+  /** 最新の 20 件を取り直して、画面の先頭に戻る（新着のお知らせ・選択中のタブを押し直したとき） */
   const showLatest = useCallback(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     reload();
   }, [reload]);
 
@@ -142,17 +160,33 @@ export function TimelinePage() {
       {/* 投稿後は現在のタブの先頭に自分の投稿を出す（timeline.md F-21） */}
       <PostComposer onPosted={(post) => setPosts((prev) => [post, ...prev])} />
 
-      {newCount > 0 && (
-        <div className={styles.newPosts}>
-          <button type="button" className={styles.newPostsButton} onClick={showLatest}>
-            ↑ 新しい投稿{' '}
-            {newCount > NEW_COUNT_DISPLAY_MAX
-              ? `${NEW_COUNT_DISPLAY_MAX} 件以上`
-              : `${newCount} 件`}
-            を表示
-          </button>
-        </div>
-      )}
+      {/* 新着のお知らせ（timeline.md F-25）。共通ヘッダーのすぐ下（headerSlot.ts）に浮かべ、スクロールしても見えるようにする。
+          枠は常に置き、中身が出たときに読み上げられるようにする */}
+      {headerSlot &&
+        createPortal(
+          <div className={styles.noticeArea} role="status">
+            {showNotice && (
+              <div className={styles.notice}>
+                <button type="button" className={styles.noticeButton} onClick={showLatest}>
+                  ↑ 新しい投稿{' '}
+                  {newCount > NEW_COUNT_DISPLAY_MAX
+                    ? `${NEW_COUNT_DISPLAY_MAX} 件以上`
+                    : `${newCount} 件`}
+                  を表示
+                </button>
+                <button
+                  type="button"
+                  className={styles.noticeClose}
+                  aria-label="お知らせを閉じる"
+                  onClick={() => setDismissed({ version: reloadCount, count: newCount })}
+                >
+                  ×
+                </button>
+              </div>
+            )}
+          </div>,
+          headerSlot,
+        )}
 
       {status === 'error' && posts.length === 0 ? (
         <div className={styles.message} role="alert">
