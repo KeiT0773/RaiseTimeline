@@ -69,6 +69,82 @@ class MigrationTest {
 	}
 
 	@Test
+	void 起動時にV4までが適用されている() {
+		Integer applied = jdbc.queryForObject(
+				"SELECT COUNT(*) FROM flyway_schema_history WHERE version IN ('3', '4') AND success", Integer.class);
+		assertThat(applied).isEqualTo(2);
+	}
+
+	@Test
+	void 投稿の作成日時と更新日時は同じ値で入る() {
+		long userId = insertUser("hanako");
+		jdbc.update("INSERT INTO posts (user_id, content) VALUES (?, 'こんにちは')", userId);
+
+		// 更新日時が作成日時と違えば「編集済み」と判定するため、作成時は同じ値でなければならない
+		Boolean same = jdbc.queryForObject("SELECT created_at = updated_at FROM posts WHERE user_id = ?", Boolean.class, userId);
+		assertThat(same).isTrue();
+	}
+
+	@Test
+	void 投稿の本文は281文字だと保存できない() {
+		long userId = insertUser("hanako");
+
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO posts (user_id, content) VALUES (?, ?)", userId, "あ".repeat(281)))
+				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	@Test
+	void 同じ投稿に2回いいねできない() {
+		long userId = insertUser("hanako");
+		Long postId = jdbc.queryForObject("INSERT INTO posts (user_id, content) VALUES (?, 'x') RETURNING id", Long.class, userId);
+		jdbc.update("INSERT INTO likes (user_id, post_id) VALUES (?, ?)", userId, postId);
+
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO likes (user_id, post_id) VALUES (?, ?)", userId, postId))
+				.isInstanceOf(DuplicateKeyException.class)
+				.hasMessageContaining("uq_likes_user_id_post_id");
+	}
+
+	@Test
+	void 自分自身はフォローできない() {
+		long userId = insertUser("hanako");
+
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO follows (follower_id, followed_id) VALUES (?, ?)", userId, userId))
+				.isInstanceOf(DataIntegrityViolationException.class)
+				.hasMessageContaining("ck_follows_not_self");
+	}
+
+	@Test
+	void 同じ人を2回フォローできない() {
+		long hanako = insertUser("hanako");
+		long taro = insertUser("taro");
+		jdbc.update("INSERT INTO follows (follower_id, followed_id) VALUES (?, ?)", hanako, taro);
+
+		assertThatThrownBy(() -> jdbc.update("INSERT INTO follows (follower_id, followed_id) VALUES (?, ?)", hanako, taro))
+				.isInstanceOf(DuplicateKeyException.class)
+				.hasMessageContaining("uq_follows_follower_id_followed_id");
+	}
+
+	@Test
+	void ユーザーを削除すると投稿といいねも消える() {
+		long hanako = insertUser("hanako");
+		long taro = insertUser("taro");
+		Long postId = jdbc.queryForObject("INSERT INTO posts (user_id, content) VALUES (?, 'x') RETURNING id", Long.class, hanako);
+		jdbc.update("INSERT INTO likes (user_id, post_id) VALUES (?, ?)", taro, postId);
+
+		jdbc.update("DELETE FROM users WHERE id = ?", hanako);
+
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM posts WHERE id = ?", Integer.class, postId)).isZero();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM likes WHERE post_id = ?", Integer.class, postId)).isZero();
+	}
+
+	private long insertUser(String username) {
+		jdbc.update(INSERT_USER, username, username, username + "@example.com", "x");
+		Long id = jdbc.queryForObject("SELECT id FROM users WHERE username = ?", Long.class, username);
+		assertThat(id).isNotNull();
+		return id;
+	}
+
+	@Test
 	void 作成日時と更新日時は省略すると現在時刻が入る() {
 		jdbc.update(INSERT_USER, "jiro", "次郎", "jiro@example.com", "x");
 
