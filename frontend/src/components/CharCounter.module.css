@@ -1,0 +1,11 @@
+/* mock/style.css の .counter から移したもの */
+.counter {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.over {
+  color: var(--error-text);
+  font-weight: 700;
+}

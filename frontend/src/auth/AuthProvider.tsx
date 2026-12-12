@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fetchMe, logout, type User } from '../api/auth';
+import { onSessionExpired } from '../api/client';
 import { AuthContext } from './authContext';
 
 /**
@@ -29,6 +30,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, []);
+
+  // 画面の操作中にログインの期限が切れたら、未ログインにする（RequireAuth がログイン画面へ移す）
+  useEffect(() => onSessionExpired(() => setUser(null)), []);
 
   const signIn = useCallback((u: User) => setUser(u), []);
 

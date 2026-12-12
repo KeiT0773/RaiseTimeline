@@ -19,7 +19,7 @@ async function fillForm() {
 }
 
 describe('SignupPage', () => {
-  it('登録に成功すると、そのままログイン状態になり「ログイン成功」画面に移る', async () => {
+  it('登録に成功すると、そのままログイン状態になりタイムラインに移る', async () => {
     const fetchMock = stubApi({
       'GET /api/auth/me': UNAUTHORIZED,
       'POST /api/auth/refresh': UNAUTHORIZED,
@@ -27,12 +27,13 @@ describe('SignupPage', () => {
         status: 201,
         body: { id: 5, username: 'Hanako', displayName: '山田花子' },
       },
+      'GET /api/posts': { status: 200, body: { posts: [], nextCursor: null, headCursor: null } },
     });
     renderApp('/signup');
 
     await fillForm();
 
-    expect(await screen.findByRole('heading', { name: 'ログイン成功' })).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: '投稿の本文' })).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) => url === '/api/auth/signup');
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({
       username: 'Hanako',
@@ -70,6 +71,6 @@ describe('SignupPage', () => {
       'このメールアドレスは既に登録されています',
     );
     expect(username).toHaveFocus();
-    expect(screen.queryByRole('heading', { name: 'ログイン成功' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: '投稿の本文' })).not.toBeInTheDocument();
   });
 });

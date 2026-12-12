@@ -17,11 +17,15 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'ログイン' })).toBeInTheDocument();
   });
 
-  it('ログイン中に /login を開くと、ログイン後の画面に移る', async () => {
-    stubApi({ 'GET /api/auth/me': { status: 200, body: TARO } });
+  it('ログイン中に /login を開くと、タイムラインに移る', async () => {
+    stubApi({
+      'GET /api/auth/me': { status: 200, body: TARO },
+      'GET /api/posts': { status: 200, body: { posts: [], nextCursor: null, headCursor: null } },
+    });
     renderApp('/login');
 
-    expect(await screen.findByRole('heading', { name: 'ログイン成功' })).toBeInTheDocument();
-    expect(screen.getByText(/山田太郎（@taro）/)).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: '投稿の本文' })).toBeInTheDocument();
+    // 共通ヘッダーにログイン中の利用者を表示する
+    expect(screen.getByRole('banner')).toHaveTextContent('山田太郎 @taro');
   });
 });

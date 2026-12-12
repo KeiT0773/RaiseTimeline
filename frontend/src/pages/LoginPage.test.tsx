@@ -11,13 +11,14 @@ afterEach(() => {
 });
 
 describe('LoginPage', () => {
-  it('ログインに成功すると「ログイン成功」画面に移り、ログアウトでログイン画面に戻る', async () => {
+  it('ログインに成功するとタイムラインに移り、ログアウトでログイン画面に戻る', async () => {
     const user = userEvent.setup();
     const fetchMock = stubApi({
       'GET /api/auth/me': UNAUTHORIZED,
       'POST /api/auth/refresh': UNAUTHORIZED,
       'POST /api/auth/login': { status: 200, body: TARO },
       'POST /api/auth/logout': { status: 204 },
+      'GET /api/posts': { status: 200, body: { posts: [], nextCursor: null, headCursor: null } },
     });
     renderApp('/login');
 
@@ -25,7 +26,7 @@ describe('LoginPage', () => {
     await user.type(screen.getByLabelText('パスワード'), 'password123');
     await user.click(screen.getByRole('button', { name: 'ログイン' }));
 
-    expect(await screen.findByRole('heading', { name: 'ログイン成功' })).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: '投稿の本文' })).toBeInTheDocument();
     const loginCall = fetchMock.mock.calls.find(([url]) => url === '/api/auth/login');
     expect(JSON.parse(String(loginCall?.[1]?.body))).toEqual({
       email: 'taro@example.com',

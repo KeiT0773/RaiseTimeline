@@ -1,0 +1,93 @@
+/* mock/style.css の「投稿フォーム」「フォーム」「ボタン」から移したもの。投稿フォームと編集欄で共有する */
+.composer {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.editor {
+  margin-top: 6px;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  resize: vertical;
+}
+
+.textarea:focus {
+  outline: none;
+}
+
+.bordered {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.bordered:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  margin-top: 6px;
+}
+
+.composer .bar {
+  border-top: 1px solid var(--border);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.error {
+  color: var(--error-text);
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+
+.primary,
+.outline {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.primary:not(:disabled):hover {
+  background: var(--primary-hover);
+}
+
+.outline {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.outline:not(:disabled):hover {
+  background: var(--hover);
+}
+
+.primary:disabled,
+.outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

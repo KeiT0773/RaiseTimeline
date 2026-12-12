@@ -81,17 +81,36 @@ async function toApiError(res: Response): Promise<ApiError> {
   }
 }
 
+// トークンの更新にも失敗した（ログインの期限が切れた）ときに呼ぶ関数。AuthProvider が登録する。
+let sessionExpiredListener: (() => void) | null = null;
+
+/**
+ * ログインの期限が切れたときに呼ぶ関数を登録する。登録を解除する関数を返す。
+ * 画面は、更新も 401 ならログイン画面へ移す（API 設計書 2.2）。
+ */
+export function onSessionExpired(listener: () => void): () => void {
+  sessionExpiredListener = listener;
+  return () => {
+    if (sessionExpiredListener === listener) sessionExpiredListener = null;
+  };
+}
+
 /**
  * API を呼び、応答の本文（JSON）を返す。204 のときは undefined を返す。
  * 401 を受けたら、トークンを 1 回だけ更新して元の要求をやり直す（API 設計書 2.2）。
+ * 更新にも失敗したら、onSessionExpired で登録した関数を呼ぶ（ログイン画面へ移すため）。
  * 失敗したら ApiError を投げる。
  */
 export async function apiFetch<T>(path: string, options: Options = {}): Promise<T> {
   let res: Response;
   try {
     res = await send(path, options);
-    if (res.status === 401 && !NO_REFRESH_PATHS.has(path) && (await refreshTokens())) {
-      res = await send(path, options);
+    if (res.status === 401 && !NO_REFRESH_PATHS.has(path)) {
+      if (await refreshTokens()) {
+        res = await send(path, options);
+      } else {
+        sessionExpiredListener?.();
+      }
     }
   } catch {
     // サーバーに接続できない

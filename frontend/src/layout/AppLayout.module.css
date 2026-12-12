@@ -1,0 +1,77 @@
+/* mock/style.css の「共通ヘッダー」「レイアウト」から移したもの */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.inner {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 18px;
+  text-decoration: none;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.me {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.meName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.handle {
+  color: var(--muted);
+}
+
+.logout {
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 14px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.logout:not(:disabled):hover {
+  background: var(--hover);
+}
+
+.logout:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  min-height: 60vh;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+}
