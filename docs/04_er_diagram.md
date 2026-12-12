@@ -5,9 +5,9 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | RaiseTimeline ER図・テーブル定義 |
-| 版数 | 3.0 |
+| 版数 | 3.1 |
 | 作成日 | 2026-11-14 |
-| 最終更新日 | 2026-11-22 |
+| 最終更新日 | 2026-12-12 |
 | ステータス | 作成中 |
 | 上位文書 | [要件定義書](01_requirements.md) |
 | 関連文書 | [機能一覧](02_features.md)、[機能別要件書](features/)、[技術スタック](05_tech_stack.md) |
@@ -25,6 +25,7 @@
 | 2.1 | 2026-11-22 | users に avatar_path を追加。一覧・プロフィール・検索の SQL でアイコンを取得 |
 | 2.2 | 2026-11-22 | DB アクセスを MyBatis に変更したことに合わせ、投稿削除時の画像ファイルの削除を「ORM のコールバック」から「Service の削除処理」に変更 |
 | 3.0 | 2026-11-22 | ログイン状態を JWT で持つ方式に変更したことに合わせ、リフレッシュトークンを保存する refresh_tokens を追加 |
+| 3.1 | 2026-12-12 | posts.updated_at を本文の編集日時とし、編集済みの判定に使うことを追記（F-24）。一覧の続きの表示を無限スクロールに変更（F-06）。新着の件数の SQL（3.3.1。F-25）を追加 |
 
 ## 1. ER図（MVP）
 
@@ -160,9 +161,9 @@ erDiagram
 | user_id | BIGINT | NO | | FK → users.id（ON DELETE CASCADE） | 投稿者 |
 | content | VARCHAR(280) | NO | `''`（空文字） | | 本文。画像のみの投稿は空文字 |
 | created_at | TIMESTAMPTZ | NO | 現在時刻（`now()`） | | |
-| updated_at | TIMESTAMPTZ | NO | 現在時刻（`now()`） | | |
+| updated_at | TIMESTAMPTZ | NO | 現在時刻（`now()`） | | 本文を最後に編集した日時。作成時は created_at と同じ値にし、本文の編集（F-24）でだけ `now()` に更新する。`updated_at <> created_at` なら「（編集済み）」と表示する |
 
-インデックス：`(created_at DESC, id DESC)` ※タイムラインの並び替えと「さらに読み込む」（3.1）用、`(user_id, created_at DESC, id DESC)` ※フォロー中タイムライン・プロフィールの投稿一覧用
+インデックス：`(created_at DESC, id DESC)` ※タイムラインの並び替えと続きの読み込み（3.1）・新着の件数（3.3.1）用、`(user_id, created_at DESC, id DESC)` ※フォロー中タイムライン・プロフィールの投稿一覧用
 
 > 「本文か画像のどちらかが必須」は 2 テーブルにまたがる条件のため DB 制約では表現せず、アプリ側のバリデーションで保証する。
 
@@ -231,7 +232,7 @@ erDiagram
 
 件数は専用カラムを持たず、**集計で求める**のを基本とする（データの二重管理を避け、学習として JOIN / サブクエリを練習できるため。要件定義書 決定事項 No.3）。投稿 1 件ごとに件数を別クエリで取ると N+1 問題になるので、1 ページ分を 1 クエリにまとめて取得する。
 
-一覧の「さらに読み込む」（F-06）は、`OFFSET` ではなく **「最後に表示した投稿より古いもの」を取る方式（キーセット方式）** にする。`OFFSET` だと、読み込みの途中に新しい投稿が増えたときに同じ投稿が 2 回表示されるため（[timeline.md](features/timeline.md) F-06）。並び順を `created_at DESC, id DESC` にし、最後の投稿の `(created_at, id)` を次の要求に渡す。
+一覧の続きの読み込み（F-06。無限スクロール）は、`OFFSET` ではなく **「最後に表示した投稿より古いもの」を取る方式（キーセット方式）** にする。`OFFSET` だと、読み込みの途中に新しい投稿が増えたときに同じ投稿が 2 回表示されるため（[timeline.md](features/timeline.md) F-06）。並び順を `created_at DESC, id DESC` にし、最後の投稿の `(created_at, id)` を次の要求に渡す。
 
 ### 3.2 タイムライン（すべて）
 
@@ -284,6 +285,22 @@ ORDER BY post_id, position;
 ```
 
 プロフィール画面の投稿一覧（F-16）は、加える条件を `p.user_id = :profile_user_id` に変えるだけで同じ形で取得できる。
+
+#### 3.3.1 新着の件数（F-25）
+
+タイムラインを開いている間、画面は 30 秒ごとに「一覧を最後に取得したときの先頭の投稿より新しい投稿」の件数を問い合わせる。画面には「20 件以上」までしか出さないので、21 件で数えるのをやめる（`LIMIT 21` の副問い合わせ）。投稿が増えても、索引 `(created_at DESC, id DESC)` の先頭の数行を読むだけで済む。
+
+```sql
+-- :after_created_at / :after_id は一覧の先頭の投稿の値。一覧が空なら条件ごと外す
+SELECT COUNT(*) FROM (
+  SELECT 1
+  FROM posts p
+  WHERE (p.created_at, p.id) > (:after_created_at, :after_id)
+    AND p.user_id <> :current_user_id   -- 自分の投稿は画面に出し済みなので数えない
+    -- 「フォロー中」タブでは 3.3 の条件（自分を除くので followed_id の側だけ）を加える
+  LIMIT 21
+) t;
+```
 
 ### 3.4 プロフィールの件数・フォロー状態
 

@@ -14,7 +14,7 @@ X（旧 Twitter）のようなテキスト中心のタイムライン型 SNS。�
 | 文書 | 内容 |
 | --- | --- |
 | [要件定義書](docs/01_requirements.md) | 背景・目的、スコープ、非機能要件、入力制約、制約、決定事項、受け入れ基準（上位文書） |
-| [機能一覧](docs/02_features.md) | 機能 ID（F-01〜F-23）の一覧、権限マトリクス、ルーティング一覧。機能別要件書への索引 |
+| [機能一覧](docs/02_features.md) | 機能 ID（F-01〜F-25）の一覧、権限マトリクス、ルーティング一覧。機能別要件書への索引 |
 | [機能別要件書](docs/features/) | 機能の大分類ごとの詳細な振る舞い・入力制約・エラー・受け入れ基準（auth / timeline / post / comment / like / follow / profile / user-search） |
 | [画面設計](docs/03_screens.md) | 画面一覧（SC-01〜SC-07）、画面遷移図、ワイヤーフレーム |
 | [ER図・テーブル定義](docs/04_er_diagram.md) | ER図、テーブル定義、件数・検索の SQL 例 |
