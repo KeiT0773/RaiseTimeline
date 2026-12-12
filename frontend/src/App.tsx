@@ -2,41 +2,49 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider';
 import { GuestOnly } from './auth/GuestOnly';
 import { RequireAuth } from './auth/RequireAuth';
-import { HomePage } from './pages/HomePage';
+import { FlashProvider } from './flash/FlashProvider';
+import { AppLayout } from './layout/AppLayout';
 import { LoginPage } from './pages/LoginPage';
+import { PostDetailPage } from './pages/PostDetailPage';
 import { SignupPage } from './pages/SignupPage';
+import { TimelinePage } from './pages/TimelinePage';
 
 /** 画面の URL は画面設計 1. に合わせる。まだ作っていない画面の URL は / へ移す */
 export function AppRoutes() {
   return (
     <AuthProvider>
-      <Routes>
-        <Route
-          path="/login"
-          element={
-            <GuestOnly>
-              <LoginPage />
-            </GuestOnly>
-          }
-        />
-        <Route
-          path="/signup"
-          element={
-            <GuestOnly>
-              <SignupPage />
-            </GuestOnly>
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <RequireAuth>
-              <HomePage />
-            </RequireAuth>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <FlashProvider>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <GuestOnly>
+                <LoginPage />
+              </GuestOnly>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <GuestOnly>
+                <SignupPage />
+              </GuestOnly>
+            }
+          />
+          {/* ログイン後の画面。共通ヘッダー（AppLayout）の中に表示する */}
+          <Route
+            element={
+              <RequireAuth>
+                <AppLayout />
+              </RequireAuth>
+            }
+          >
+            <Route index element={<TimelinePage />} />
+            <Route path="posts/:id" element={<PostDetailPage />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </FlashProvider>
     </AuthProvider>
   );
 }

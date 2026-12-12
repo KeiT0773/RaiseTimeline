@@ -1,0 +1,59 @@
+/* mock/style.css の「タブ」「レイアウト」（.empty・.more）から移したもの */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 14px 0 10px;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 4px solid transparent;
+}
+
+.tab:hover {
+  background: var(--hover);
+}
+
+.active {
+  color: var(--text);
+  font-weight: 700;
+  border-bottom-color: var(--primary);
+}
+
+.message {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.message p,
+.more p {
+  margin: 0 0 12px;
+}
+
+.more {
+  margin: 0;
+  padding: 12px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.outline {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.outline:hover {
+  background: var(--hover);
+}

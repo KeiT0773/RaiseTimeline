@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stubApi, UNAUTHORIZED } from '../test/fakeApi';
-import { ApiError, apiFetch } from './client';
+import { ApiError, apiFetch, onSessionExpired } from './client';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -40,10 +40,14 @@ describe('apiFetch', () => {
     ]);
   });
 
-  it('更新も 401 なら、401 の ApiError を投げる', async () => {
+  it('更新も 401 なら、401 の ApiError を投げ、ログインの期限切れを知らせる', async () => {
     stubApi({ 'GET /api/auth/me': UNAUTHORIZED, 'POST /api/auth/refresh': UNAUTHORIZED });
+    const listener = vi.fn();
+    const unsubscribe = onSessionExpired(listener);
 
     await expect(apiFetch('/api/auth/me')).rejects.toMatchObject({ status: 401 });
+    expect(listener).toHaveBeenCalledOnce();
+    unsubscribe();
   });
 
   it('ログインの 401 では更新を試みず、ProblemDetail の detail を返す', async () => {

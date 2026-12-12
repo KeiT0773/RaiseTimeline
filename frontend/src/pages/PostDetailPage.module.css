@@ -1,0 +1,43 @@
+/* mock/style.css の .back-bar・.empty から移したもの */
+.backBar {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.back {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.message {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.message p {
+  margin: 0 0 12px;
+}
+
+.outline {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.outline:hover {
+  background: var(--hover);
+}
