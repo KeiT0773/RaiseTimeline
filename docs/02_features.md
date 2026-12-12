@@ -5,9 +5,9 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | RaiseTimeline 機能一覧 |
-| 版数 | 2.2 |
+| 版数 | 2.3 |
 | 作成日 | 2026-11-14 |
-| 最終更新日 | 2026-11-22 |
+| 最終更新日 | 2026-12-12 |
 | ステータス | 作成中 |
 | 上位文書 | [要件定義書](01_requirements.md) |
 | 関連文書 | [機能別要件書](features/)、[画面設計](03_screens.md)、[ER図・テーブル定義](04_er_diagram.md) |
@@ -24,6 +24,7 @@
 | 2.0 | 2026-11-15 | 機能の詳細を機能別要件書（features/）へ移し、本書を索引に再構成。ユーザー検索（F-22）・おすすめユーザー（F-23）を追加。ルーティングを画面の URL と API に分けて記載 |
 | 2.1 | 2026-11-22 | F-16・F-18 の概要と `PATCH /api/me/profile` にアイコンを追加 |
 | 2.2 | 2026-11-22 | ログイン状態を JWT で持つ方式に変更したことに合わせ、F-03 の概要を変更し、`POST /api/auth/refresh` を追加 |
+| 2.3 | 2026-12-12 | 投稿編集（F-24）・新着のお知らせ（F-25）を追加。F-06 を無限スクロールに変更。権限マトリクスに投稿編集、API に `PATCH /api/posts/{id}` と `GET /api/posts/new-count` を追加 |
 
 ---
 
@@ -32,8 +33,8 @@
 | 大分類 | 機能別要件書 | 機能 ID |
 | --- | --- | --- |
 | ログイン（認証） | [features/auth.md](features/auth.md) | F-01〜F-04 |
-| タイムライン | [features/timeline.md](features/timeline.md) | F-05〜F-07, F-21 |
-| 投稿（画像添付を含む） | [features/post.md](features/post.md) | F-08〜F-10, F-17 |
+| タイムライン | [features/timeline.md](features/timeline.md) | F-05〜F-07, F-21, F-25 |
+| 投稿（画像添付を含む） | [features/post.md](features/post.md) | F-08〜F-10, F-17, F-24 |
 | コメント | [features/comment.md](features/comment.md) | F-11〜F-13 |
 | いいね | [features/like.md](features/like.md) | F-14, F-15 |
 | フォロー / フォロワー | [features/follow.md](features/follow.md) | F-19, F-20 |
@@ -55,7 +56,7 @@
 | F-03 | ログイン | ログアウト | トークンを無効にしてログイン画面へ戻る | 共通ヘッダー | [auth](features/auth.md) |
 | F-04 | ログイン | アクセス制御 | 未ログイン時はログイン画面へ移す。API は 401 | 全画面 | [auth](features/auth.md) |
 | F-05 | タイムライン | タイムライン表示 | 「すべて」タブ：全ユーザーの投稿を新しい順に表示する | SC-03 | [timeline](features/timeline.md) |
-| F-06 | タイムライン | ページング | 20 件ずつ。「さらに読み込む」で次の 20 件を表示 | SC-03, SC-05, SC-07 | [timeline](features/timeline.md) |
+| F-06 | タイムライン | ページング | 20 件ずつ。一覧の末尾までスクロールすると次の 20 件を自動で表示（無限スクロール） | SC-03, SC-05, SC-07 | [timeline](features/timeline.md) |
 | F-07 | タイムライン | 件数表示 | 各投稿にいいね数・コメント数を表示する | SC-03〜SC-05 | [timeline](features/timeline.md) |
 | F-08 | 投稿 | 投稿作成 | テキスト（0〜280 文字）を投稿する。画像が無いときは本文必須 | SC-03 | [post](features/post.md) |
 | F-09 | 投稿 | 投稿詳細表示 | 1 件の投稿とそのコメント一覧を表示する | SC-04 | [post](features/post.md) |
@@ -73,6 +74,8 @@
 | F-21 | タイムライン | タイムライン切り替え | 「すべて / フォロー中」タブで切り替え。フォロー中はフォローしているユーザー＋自分の投稿 | SC-03 | [timeline](features/timeline.md) |
 | F-22 | ユーザー | ユーザー検索 | @ユーザー名・表示名の部分一致でユーザーを探し、結果からフォローできる | SC-07 | [user-search](features/user-search.md) |
 | F-23 | ユーザー | おすすめユーザー | 検索語が空のとき、未フォローのユーザーをフォロワーの多い順に最大 10 人表示する | SC-07 | [user-search](features/user-search.md) |
+| F-24 | 投稿 | 投稿編集 | 自分の投稿の本文をその場で編集する。編集した投稿には「（編集済み）」を表示 | SC-03〜SC-05 | [post](features/post.md) |
+| F-25 | タイムライン | 新着のお知らせ | 30 秒ごとに新しい投稿の件数を調べ、[新しい投稿 N 件を表示] を出す。押したときだけ一覧を最新にする | SC-03 | [timeline](features/timeline.md) |
 
 ---
 
@@ -83,6 +86,7 @@
 | 新規登録・ログイン | ○ | — | — |
 | タイムライン閲覧 | × | ○ | ○ |
 | 投稿作成 | × | — | ○ |
+| 投稿編集（本文） | × | × | ○ |
 | 投稿削除 | × | × | ○ |
 | コメント作成 | × | ○ | ○ |
 | コメント削除 | × | × | ○ |
@@ -104,15 +108,15 @@
 | --- | --- | --- |
 | `/login` | SC-01 ログイン | F-02 |
 | `/signup` | SC-02 新規登録 | F-01 |
-| `/`、`/?tab=following` | SC-03 タイムライン（すべて / フォロー中） | F-05〜F-08, F-21 |
-| `/posts/:id` | SC-04 投稿詳細 | F-09〜F-15 |
+| `/`、`/?tab=following` | SC-03 タイムライン（すべて / フォロー中） | F-05〜F-08, F-10, F-21, F-24, F-25 |
+| `/posts/:id` | SC-04 投稿詳細 | F-09〜F-15, F-24 |
 | `/users/:username` | SC-05 プロフィール | F-16, F-19, F-20 |
 | `/settings/profile` | SC-06 プロフィール編集 | F-18 |
 | `/search`、`/search?q=<検索語>` | SC-07 ユーザー検索 | F-22, F-23 |
 
 ### 5.2 API（案）
 
-正式な定義は [API 設計書](08_api_design.md) で行う（現在は認証の API のみ）。ベースパスは `/api`。
+正式な定義は [API 設計書](08_api_design.md) で行う（実装した API から順に追加する）。ベースパスは `/api`。
 
 | メソッド | パス | 内容 | 機能 ID |
 | --- | --- | --- | --- |
@@ -121,9 +125,11 @@
 | POST | `/api/auth/refresh` | トークンの更新（アクセストークンの期限切れ時） | F-04 |
 | POST | `/api/auth/logout` | ログアウト | F-03 |
 | GET | `/api/auth/me` | ログイン中の利用者の情報 | F-04 |
-| GET | `/api/posts?tab=all\|following&before=<投稿 ID>` | タイムライン（20 件） | F-05〜F-07, F-21 |
-| POST | `/api/posts` | 投稿作成（本文＋画像、`multipart/form-data`） | F-08, F-17 |
+| GET | `/api/posts?tab=all\|following&before=<カーソル>` | タイムライン（20 件） | F-05〜F-07, F-21 |
+| GET | `/api/posts/new-count?tab=all\|following&after=<カーソル>` | 新しい投稿の件数 | F-25 |
+| POST | `/api/posts` | 投稿作成（本文＋画像、`multipart/form-data`。画像添付の実装までは本文だけの JSON） | F-08, F-17 |
 | GET | `/api/posts/{id}` | 投稿詳細 | F-09 |
+| PATCH | `/api/posts/{id}` | 投稿の本文の編集 | F-24 |
 | DELETE | `/api/posts/{id}` | 投稿削除 | F-10 |
 | GET | `/api/posts/{id}/comments` | コメント一覧 | F-12 |
 | POST | `/api/posts/{id}/comments` | コメント作成 | F-11 |
@@ -131,7 +137,7 @@
 | POST | `/api/posts/{id}/like` | いいね | F-14 |
 | DELETE | `/api/posts/{id}/like` | いいね取り消し | F-14 |
 | GET | `/api/users/{username}` | プロフィール（件数・フォロー状態を含む） | F-16, F-20 |
-| GET | `/api/users/{username}/posts?before=<投稿 ID>` | プロフィールの投稿一覧（20 件） | F-16 |
+| GET | `/api/users/{username}/posts?before=<カーソル>` | プロフィールの投稿一覧（20 件） | F-16 |
 | PATCH | `/api/me/profile` | 自分のプロフィールの更新（表示名・自己紹介・アイコン、`multipart/form-data`） | F-18 |
 | POST | `/api/users/{username}/follow` | フォロー | F-19 |
 | DELETE | `/api/users/{username}/follow` | フォロー解除 | F-19 |
