@@ -43,6 +43,15 @@ export function fetchTimeline(tab: Tab, before?: string | null): Promise<Timelin
   return apiFetch<TimelinePage>(`/api/posts${query({ tab: tabParam, before })}`);
 }
 
+/** after の位置より新しい、自分以外の投稿の件数（最大 21）を取得する（API 設計書 4.3） */
+export async function fetchNewPostCount(tab: Tab, after: string | null): Promise<number> {
+  const tabParam = tab === 'following' ? 'following' : null;
+  const res = await apiFetch<{ count: number }>(
+    `/api/posts/new-count${query({ tab: tabParam, after })}`,
+  );
+  return res.count;
+}
+
 export function createPost(content: string): Promise<Post> {
   return apiFetch<Post>('/api/posts', { method: 'POST', body: { content } });
 }

@@ -4,9 +4,13 @@ import { fetchTimeline, type Post, type Tab } from '../api/posts';
 import { InfiniteScrollTrigger } from '../components/InfiniteScrollTrigger';
 import { PostCard } from '../components/PostCard';
 import { PostComposer } from '../components/PostComposer';
+import { useNewPostCount } from '../hooks/useNewPostCount';
 import styles from './TimelinePage.module.css';
 
 type Status = 'loading' | 'ready' | 'error';
+
+/** 新着の件数がこれを超えたら「20 件以上」と表示する（timeline.md F-25） */
+const NEW_COUNT_DISPLAY_MAX = 20;
 type MoreStatus = 'idle' | 'loading' | 'error';
 
 /** すでに表示している投稿を除いて、後ろに足す */
@@ -16,7 +20,7 @@ function appendUnique(current: Post[], more: Post[]): Post[] {
 }
 
 /**
- * タイムライン画面（SC-03。timeline.md F-05〜F-07, F-21、post.md F-08）。
+ * タイムライン画面（SC-03。timeline.md F-05〜F-07, F-21, F-25、post.md F-08）。
  * 選択中のタブは URL のクエリ（/?tab=following）で持つ。
  */
 export function TimelinePage() {
@@ -25,6 +29,8 @@ export function TimelinePage() {
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
+  // 一覧を最後に取得したときの先頭の位置。新着の件数はこれより新しいものを数える
+  const [headCursor, setHeadCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>('loading');
   const [moreStatus, setMoreStatus] = useState<MoreStatus>('idle');
   // 増やすと最新の 20 件を取り直す
@@ -36,6 +42,7 @@ export function TimelinePage() {
     setShownTab(tab);
     setPosts([]);
     setNextCursor(null);
+    setHeadCursor(null);
     setStatus('loading');
     setMoreStatus('idle');
   }
@@ -51,6 +58,7 @@ export function TimelinePage() {
         if (current !== generation.current) return;
         setPosts(page.posts);
         setNextCursor(page.nextCursor);
+        setHeadCursor(page.headCursor);
         setStatus('ready');
       })
       .catch(() => {
@@ -64,6 +72,19 @@ export function TimelinePage() {
     setMoreStatus('idle');
     setReloadCount((count) => count + 1);
   }, []);
+
+  const newCount = useNewPostCount({
+    tab,
+    after: headCursor,
+    version: reloadCount,
+    enabled: status === 'ready',
+  });
+
+  /** 最新の 20 件を取り直して、画面の先頭に戻る（[新しい投稿 N 件を表示]・選択中のタブを押し直したとき） */
+  const showLatest = useCallback(() => {
+    window.scrollTo({ top: 0 });
+    reload();
+  }, [reload]);
 
   /** 続きの 20 件を下に足す（F-06） */
   const loadMore = useCallback(async () => {
@@ -86,8 +107,7 @@ export function TimelinePage() {
   function handleTabClick(e: MouseEvent, target: Tab) {
     if (target !== tab) return;
     e.preventDefault();
-    window.scrollTo({ top: 0 });
-    reload();
+    showLatest();
   }
 
   const handleChange = useCallback((updated: Post) => {
@@ -121,6 +141,18 @@ export function TimelinePage() {
 
       {/* 投稿後は現在のタブの先頭に自分の投稿を出す（timeline.md F-21） */}
       <PostComposer onPosted={(post) => setPosts((prev) => [post, ...prev])} />
+
+      {newCount > 0 && (
+        <div className={styles.newPosts}>
+          <button type="button" className={styles.newPostsButton} onClick={showLatest}>
+            ↑ 新しい投稿{' '}
+            {newCount > NEW_COUNT_DISPLAY_MAX
+              ? `${NEW_COUNT_DISPLAY_MAX} 件以上`
+              : `${newCount} 件`}
+            を表示
+          </button>
+        </div>
+      )}
 
       {status === 'error' && posts.length === 0 ? (
         <div className={styles.message} role="alert">
