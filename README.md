@@ -257,7 +257,7 @@ curl -i -c jar.txt -b jar.txt -X POST -H 'Content-Type: application/json' -H "X-
 
 ### API（案）
 
-正式な定義は [API 設計書](docs/08_api_design.md) で行います（現在は認証の API のみ）。
+正式な定義は [API 設計書](docs/08_api_design.md) で行います（現在は認証・タイムライン・投稿の API）。
 
 | メソッド | パス | 内容 |
 | --- | --- | --- |
@@ -266,9 +266,11 @@ curl -i -c jar.txt -b jar.txt -X POST -H 'Content-Type: application/json' -H "X-
 | POST | `/api/auth/refresh` | トークンの更新（アクセストークンの期限切れ時） |
 | POST | `/api/auth/logout` | ログアウト |
 | GET | `/api/auth/me` | ログイン中のユーザーの情報 |
-| GET | `/api/posts?tab=all\|following` | タイムライン（20 件） |
-| POST | `/api/posts` | 投稿の作成（本文＋画像、`multipart/form-data`） |
+| GET | `/api/posts?tab=all\|following&before=` | タイムライン（20 件） |
+| GET | `/api/posts/new-count?tab=all\|following&after=` | 新しい投稿の件数 |
+| POST | `/api/posts` | 投稿の作成（いまは本文だけ。画像添付の実装時に `multipart/form-data` にする） |
 | GET | `/api/posts/:id` | 投稿 1 件の取得 |
+| PATCH | `/api/posts/:id` | 投稿の本文の編集 |
 | DELETE | `/api/posts/:id` | 投稿の削除 |
 | GET / POST | `/api/posts/:id/comments` | コメントの一覧・作成 |
 | DELETE | `/api/comments/:id` | コメントの削除 |
@@ -405,7 +407,7 @@ HTTPS の実現方法（独自ドメインを取るか、ALB の前に CloudFron
 | [技術スタック](docs/05_tech_stack.md) | 各層の技術の選定と理由、開発環境、ポート |
 | [インフラ構成（案）](docs/06_infra_design.md) | AWS 上に構築する場合の構成案と保留事項 |
 | [開発フロー](docs/07_development_workflow.md) | Issue・ブランチ・PR の運用ルール |
-| [API 設計書](docs/08_api_design.md) | API の共通規約（認証の Cookie・CSRF・エラー形式）と各 API の要求・応答（現在は認証のみ） |
+| [API 設計書](docs/08_api_design.md) | API の共通規約（認証の Cookie・CSRF・エラー形式）と各 API の要求・応答（現在は認証・タイムライン・投稿） |
 | データ設計書・フロントエンド設計書 | 作成予定（基本設計） |
 
 ### 機能別要件書

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- posts の SQL（ER図・テーブル定義 3.）。パラメーターはすべて #{}（プレースホルダ）で渡す。 -->
+<mapper namespace="com.raisetimeline.backend.post.PostMapper">
+
+  <!-- record は setter が無いため、コンストラクターの引数として値を渡す（並びは PostRow と同じ）。
+       MyBatis の別名では "long" は Long（ラッパー型）を指すため、プリミティブは "_long" "_boolean" と書く -->
+  <resultMap id="postRow" type="com.raisetimeline.backend.post.PostRow">
+    <constructor>
+      <arg column="id" javaType="_long"/>
+      <arg column="user_id" javaType="_long"/>
+      <arg column="content" javaType="String"/>
+      <arg column="created_at" javaType="java.time.OffsetDateTime"/>
+      <arg column="edited" javaType="_boolean"/>
+      <arg column="username" javaType="String"/>
+      <arg column="display_name" javaType="String"/>
+      <arg column="likes_count" javaType="_long"/>
+      <arg column="comments_count" javaType="_long"/>
+      <arg column="liked_by_me" javaType="_boolean"/>
+    </constructor>
+  </resultMap>
+
+  <!-- 投稿・投稿者・件数・いいね済みかを 1 回で取る（N+1 にしない。ER図・テーブル定義 3.2） -->
+  <sql id="selectPostRow">
+    SELECT
+      p.id,
+      p.user_id,
+      p.content,
+      p.created_at,
+      p.updated_at &lt;&gt; p.created_at AS edited,
+      u.username,
+      u.display_name,
+      (SELECT COUNT(*) FROM likes    l WHERE l.post_id = p.id) AS likes_count,
+      (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comments_count,
+      EXISTS (
+        SELECT 1 FROM likes l2
+        WHERE l2.post_id = p.id AND l2.user_id = #{currentUserId}
+      ) AS liked_by_me
+    FROM posts p
+    JOIN users u ON u.id = p.user_id
+  </sql>
+
+  <!-- 「フォロー中」：フォローしているユーザーと自分の投稿（ER図・テーブル定義 3.3） -->
+  <sql id="followingCondition">
+    <if test="followingOnly">
+      AND (
+        p.user_id = #{currentUserId}
+        OR p.user_id IN (
+          SELECT f.followed_id FROM follows f
+          WHERE f.follower_id = #{currentUserId}
+        )
+      )
+    </if>
+  </sql>
+
+  <select id="findTimeline" resultMap="postRow">
+    <include refid="selectPostRow"/>
+    WHERE TRUE
+      <if test="before != null">
+        AND (p.created_at, p.id) &lt; (#{before.createdAt}, #{before.id})
+      </if>
+      <include refid="followingCondition"/>
+    ORDER BY p.created_at DESC, p.id DESC
+    LIMIT #{limit}
+  </select>
+
+  <select id="findById" resultMap="postRow">
+    <include refid="selectPostRow"/>
+    WHERE p.id = #{id}
+  </select>
+
+  <!-- 画面には「20 件以上」までしか出さないので、limit 件で数えるのをやめる（ER図・テーブル定義 3.3.1）。
+       自分の投稿は画面に出し済みなので数えない -->
+  <select id="countNewer" resultType="_int">
+    SELECT COUNT(*) FROM (
+      SELECT 1
+      FROM posts p
+      WHERE p.user_id &lt;&gt; #{currentUserId}
+        <if test="after != null">
+          AND (p.created_at, p.id) &gt; (#{after.createdAt}, #{after.id})
+        </if>
+        <include refid="followingCondition"/>
+      LIMIT #{limit}
+    ) t
+  </select>
+
+  <!-- INSERT ... RETURNING は結果の行を返すため select として書く。
+       flushCache="true"：MyBatis が同じ SQL の結果を使い回さないようにする -->
+  <select id="insert" resultType="_long" flushCache="true" useCache="false">
+    INSERT INTO posts (user_id, content)
+    VALUES (#{userId}, #{content})
+    RETURNING id
+  </select>
+
+  <!-- 本文が変わらないときは updated_at をそのままにし、「（編集済み）」を付けない。
+       now() はトランザクションの開始時刻のため、作成と同じトランザクションで編集すると created_at と同じ値になってしまう。
+       実際の時刻（clock_timestamp()）を使い、編集した時点を確実に記録する -->
+  <update id="updateContent">
+    UPDATE posts
+    SET content = #{content},
+        updated_at = CASE WHEN content = #{content} THEN updated_at ELSE clock_timestamp() END
+    WHERE id = #{id} AND user_id = #{userId}
+  </update>
+
+  <delete id="delete">
+    DELETE FROM posts WHERE id = #{id} AND user_id = #{userId}
+  </delete>
+
+  <select id="findUserIdById" resultType="java.lang.Long">
+    SELECT user_id FROM posts WHERE id = #{id}
+  </select>
+
+</mapper>
