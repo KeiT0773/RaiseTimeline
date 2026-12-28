@@ -62,6 +62,17 @@ public class PostService {
 	}
 
 	/**
+	 * 投稿があることを確かめる（読み取りだけのとき。書き込むときは lockExisting を使う）。
+	 *
+	 * @throws NotFoundException 投稿が存在しない（削除済みを含む）とき
+	 */
+	public void requireExisting(long id) {
+		if (postMapper.findUserIdById(id) == null) {
+			throw new NotFoundException(NOT_FOUND);
+		}
+	}
+
+	/**
 	 * いいね・コメントの対象の投稿があることを確かめ、トランザクションが終わるまで削除されないようにする。
 	 * 確認の直後に投稿が削除され、外部キーの違反（500）になるのを防ぐ。
 	 *

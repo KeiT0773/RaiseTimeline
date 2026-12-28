@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- comments の SQL。パラメーターはすべて #{}（プレースホルダ）で渡す。 -->
+<mapper namespace="com.raisetimeline.backend.comment.CommentMapper">
+
+  <!-- 並びは CommentRow と同じ。プリミティブの long は "_long" と書く（PostMapper.xml の注記） -->
+  <resultMap id="commentRow" type="com.raisetimeline.backend.comment.CommentRow">
+    <constructor>
+      <arg column="id" javaType="_long"/>
+      <arg column="user_id" javaType="_long"/>
+      <arg column="content" javaType="String"/>
+      <arg column="created_at" javaType="java.time.OffsetDateTime"/>
+      <arg column="username" javaType="String"/>
+      <arg column="display_name" javaType="String"/>
+    </constructor>
+  </resultMap>
+
+  <!-- コメントした人も 1 回で取る（N+1 にしない） -->
+  <sql id="selectCommentRow">
+    SELECT c.id, c.user_id, c.content, c.created_at, u.username, u.display_name
+    FROM comments c
+    JOIN users u ON u.id = c.user_id
+  </sql>
+
+  <select id="findByPostId" resultMap="commentRow">
+    <include refid="selectCommentRow"/>
+    WHERE c.post_id = #{postId}
+    ORDER BY c.created_at, c.id
+  </select>
+
+  <select id="findById" resultMap="commentRow">
+    <include refid="selectCommentRow"/>
+    WHERE c.id = #{id}
+  </select>
+
+  <!-- INSERT ... RETURNING は結果の行を返すため select として書く（PostMapper.xml と同じ） -->
+  <select id="insert" resultType="_long" flushCache="true" useCache="false">
+    INSERT INTO comments (user_id, post_id, content)
+    VALUES (#{userId}, #{postId}, #{content})
+    RETURNING id
+  </select>
+
+  <delete id="delete">
+    DELETE FROM comments WHERE id = #{id} AND user_id = #{userId}
+  </delete>
+
+</mapper>

@@ -2,19 +2,21 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchPost, type Post } from '../api/posts';
+import { CommentSection } from '../components/CommentSection';
 import { PostCard } from '../components/PostCard';
+import { useFlash } from '../flash/useFlash';
 import styles from './PostDetailPage.module.css';
 
 type Status = 'loading' | 'ready' | 'notFound' | 'error';
 
 /**
- * 投稿詳細画面（SC-04。post.md F-09）。
- * コメントのフォームと一覧（F-11〜F-13）は、コメント機能を作るときに足す。
+ * 投稿詳細画面（SC-04。post.md F-09、comment.md F-11〜F-13）。
  */
 export function PostDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { flash } = useFlash();
   const postId = Number(id);
   const validId = Number.isSafeInteger(postId) && postId > 0;
 
@@ -54,6 +56,17 @@ export function PostDetailPage() {
     setReloadCount((count) => count + 1);
   }
 
+  /** コメントが増減したら、投稿のコメント数を合わせる */
+  function handleCommentCountChange(delta: 1 | -1) {
+    setPost((prev) => prev && { ...prev, commentsCount: Math.max(0, prev.commentsCount + delta) });
+  }
+
+  /** コメントしようとした投稿が削除されていた（comment.md 8.） */
+  function handlePostGone() {
+    flash('この投稿は削除されました。', 'error');
+    void navigate('/', { replace: true });
+  }
+
   /** 直前の画面へ戻る。この画面を直接開いた（アプリ内の直前の画面が無い）ときはタイムラインへ（画面設計 SC-04） */
   function handleBack() {
     if (location.key !== 'default') void navigate(-1);
@@ -80,15 +93,23 @@ export function PostDetailPage() {
         </div>
       )}
       {status === 'ready' && post && (
-        <PostCard
-          post={post}
-          variant="detail"
-          onChange={(changedId, changes) =>
-            setPost((prev) => (prev?.id === changedId ? { ...prev, ...changes } : prev))
-          }
-          // 削除したらタイムラインへ移る（post.md F-10）
-          onRemove={() => void navigate('/', { replace: true })}
-        />
+        <>
+          <PostCard
+            post={post}
+            variant="detail"
+            onChange={(changedId, changes) =>
+              setPost((prev) => (prev?.id === changedId ? { ...prev, ...changes } : prev))
+            }
+            // 削除したらタイムラインへ移る（post.md F-10）
+            onRemove={() => void navigate('/', { replace: true })}
+          />
+          <CommentSection
+            key={post.id}
+            postId={post.id}
+            onCountChange={handleCommentCountChange}
+            onPostGone={handlePostGone}
+          />
+        </>
       )}
     </>
   );

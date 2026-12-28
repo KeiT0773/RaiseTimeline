@@ -89,7 +89,7 @@ export function PostEditor({ post, onSaved, onCancel, onGone }: Props) {
       ))}
       <div className={styles.bar}>
         <span className={styles.spacer} />
-        <CharCounter length={length} />
+        <CharCounter length={length} max={POST_MAX_LENGTH} />
         <button type="button" className={styles.outline} onClick={onCancel}>
           キャンセル
         </button>

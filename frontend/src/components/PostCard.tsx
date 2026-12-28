@@ -42,6 +42,12 @@ export function PostCard({ post, variant, onChange, onRemove }: Props) {
     void navigate(postPath);
   }
 
+  /** 投稿詳細では画面を移らず、コメント欄へスクロールするだけにする（履歴を増やすと [← 戻る] で前の画面に戻れなくなる） */
+  function scrollToComments(e: MouseEvent) {
+    e.preventDefault();
+    document.getElementById('comments')?.scrollIntoView();
+  }
+
   async function handleDelete() {
     if (!window.confirm('この投稿を削除しますか？')) return;
     setDeleting(true);
@@ -115,8 +121,9 @@ export function PostCard({ post, variant, onChange, onRemove }: Props) {
   const actions = (
     <div className={styles.actions}>
       <Link
-        to={postPath}
+        to={`${postPath}#comments`}
         className={styles.action}
+        onClick={detail ? scrollToComments : undefined}
         aria-label={`コメント ${post.commentsCount} 件`}
       >
         <span aria-hidden="true">💬</span>

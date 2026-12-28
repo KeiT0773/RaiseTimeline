@@ -60,7 +60,7 @@ export function PostComposer({ onPosted }: { onPosted: (post: Post) => void }) {
       ))}
       <div className={styles.bar}>
         <span className={styles.spacer} />
-        <CharCounter length={length} />
+        <CharCounter length={length} max={POST_MAX_LENGTH} />
         <button type="submit" className={styles.primary} disabled={!canSubmit}>
           投稿
         </button>

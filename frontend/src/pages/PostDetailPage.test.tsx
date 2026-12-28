@@ -5,7 +5,11 @@ import { stubApi } from '../test/fakeApi';
 import { makePost, ME, page } from '../test/posts';
 import { renderApp } from '../test/renderApp';
 
-const AUTH = { 'GET /api/auth/me': { status: 200, body: ME } };
+const AUTH = {
+  'GET /api/auth/me': { status: 200, body: ME },
+  // コメントは CommentSection.test.tsx で確かめるので、ここでは無しにする
+  'GET /api/posts/7/comments': { status: 200, body: [] },
+};
 
 afterEach(() => {
   vi.unstubAllGlobals();
