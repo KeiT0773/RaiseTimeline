@@ -62,6 +62,7 @@ describe('いいね（F-14・F-15）', () => {
         status: 200,
         body: makePost({ id: 5, likesCount: 1, likedByMe: true }),
       },
+      'GET /api/posts/5/comments': { status: 200, body: [] },
       [UNLIKE]: { status: 200, body: { likesCount: 0, likedByMe: false } },
     });
     renderApp('/posts/5');

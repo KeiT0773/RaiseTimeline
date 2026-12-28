@@ -1,7 +1,9 @@
 // 本文の文字数（post.md 5.）。サーバーと同じ数え方にする（API 設計書 4.4）。
 
-/** 投稿・コメントの本文の上限 */
+/** 投稿の本文の上限（post.md 5.） */
 export const POST_MAX_LENGTH = 280;
+/** コメントの本文の上限（comment.md 5.） */
+export const COMMENT_MAX_LENGTH = 280;
 
 /**
  * 文字数を数える。前後の空白を除き、Unicode のコードポイント単位で数える（絵文字も 1 文字）。
