@@ -38,7 +38,7 @@ describe('TimelinePage 表示（F-05・F-07）', () => {
     expect(hanakoPost).toHaveTextContent('佐藤花子 @hanako');
     expect(hanakoPost).toHaveTextContent('3分前');
     expect(within(hanakoPost).getByLabelText('コメント 2 件')).toBeInTheDocument();
-    expect(within(hanakoPost).getByLabelText('いいね 5 件')).toBeInTheDocument();
+    expect(within(hanakoPost).getByRole('button', { name: 'いいね（5 件）' })).toBeInTheDocument();
     expect(within(hanakoPost).queryByRole('button', { name: '削除' })).not.toBeInTheDocument();
     expect(within(hanakoPost).queryByRole('button', { name: '編集' })).not.toBeInTheDocument();
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- likes の SQL。パラメーターはすべて #{}（プレースホルダ）で渡す。 -->
+<mapper namespace="com.raisetimeline.backend.like.LikeMapper">
+
+  <!-- 同じ要求が同時に届いても、一意制約（user_id + post_id）で 1 行だけになり、エラーにもならない -->
+  <insert id="insertIfAbsent">
+    INSERT INTO likes (user_id, post_id)
+    VALUES (#{userId}, #{postId})
+    ON CONFLICT (user_id, post_id) DO NOTHING
+  </insert>
+
+  <delete id="delete">
+    DELETE FROM likes WHERE user_id = #{userId} AND post_id = #{postId}
+  </delete>
+
+  <select id="countByPostId" resultType="_long">
+    SELECT COUNT(*) FROM likes WHERE post_id = #{postId}
+  </select>
+
+</mapper>

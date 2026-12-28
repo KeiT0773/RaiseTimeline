@@ -151,6 +151,13 @@ a.action:hover {
   color: var(--primary);
 }
 
+.likeButton {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.likeButton:hover,
 .liked {
   color: var(--like);
 }

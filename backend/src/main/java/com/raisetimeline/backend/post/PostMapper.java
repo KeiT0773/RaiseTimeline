@@ -48,6 +48,9 @@ public interface PostMapper {
 	 */
 	int delete(@Param("id") long id, @Param("userId") long userId);
 
+	/** トランザクションが終わるまで投稿が削除されないようにし、id を返す。無ければ null。 */
+	Long lockById(@Param("id") long id);
+
 	/** 投稿者の ID。投稿が無ければ null。更新・削除が 0 行だったときに、403 と 404 を見分けるために使う。 */
 	Long findUserIdById(@Param("id") long id);
 

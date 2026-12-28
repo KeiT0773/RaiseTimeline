@@ -83,7 +83,9 @@ export function PostDetailPage() {
         <PostCard
           post={post}
           variant="detail"
-          onChange={setPost}
+          onChange={(changedId, changes) =>
+            setPost((prev) => (prev?.id === changedId ? { ...prev, ...changes } : prev))
+          }
           // 削除したらタイムラインへ移る（post.md F-10）
           onRemove={() => void navigate('/', { replace: true })}
         />

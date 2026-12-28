@@ -61,6 +61,19 @@ public class PostService {
 		return PostResponse.from(row, currentUserId);
 	}
 
+	/**
+	 * いいね・コメントの対象の投稿があることを確かめ、トランザクションが終わるまで削除されないようにする。
+	 * 確認の直後に投稿が削除され、外部キーの違反（500）になるのを防ぐ。
+	 *
+	 * @throws NotFoundException 投稿が存在しない（削除済みを含む）とき
+	 */
+	@Transactional
+	public void lockExisting(long id) {
+		if (postMapper.lockById(id) == null) {
+			throw new NotFoundException(NOT_FOUND);
+		}
+	}
+
 	/** 投稿作成（F-08）。投稿者は常にログイン中の利用者自身。 */
 	@Transactional
 	public PostResponse create(long currentUserId, PostRequest request) {
