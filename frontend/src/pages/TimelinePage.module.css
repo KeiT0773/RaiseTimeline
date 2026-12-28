@@ -1,4 +1,4 @@
-/* mock/style.css の「タブ」「レイアウト」（.empty・.more）から移したもの */
+/* mock/style.css の「タブ」から移したもの */
 .tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
@@ -21,41 +21,6 @@
   color: var(--text);
   font-weight: 700;
   border-bottom-color: var(--primary);
-}
-
-.message {
-  margin: 0;
-  padding: 32px 16px;
-  text-align: center;
-  color: var(--muted);
-}
-
-.message p,
-.more p {
-  margin: 0 0 12px;
-}
-
-.more {
-  margin: 0;
-  padding: 12px 16px;
-  text-align: center;
-  color: var(--muted);
-}
-
-.outline {
-  display: inline-block;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 6px 16px;
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.outline:hover {
-  background: var(--hover);
 }
 
 /* 新着のお知らせ（timeline.md F-25）。共通ヘッダーの差し込み口（AppLayout の .slot）に描画し、

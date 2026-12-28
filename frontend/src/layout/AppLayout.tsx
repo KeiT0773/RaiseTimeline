@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router';
 import { useAuth } from '../auth/useAuth';
+import { Avatar } from '../components/Avatar';
 import styles from './AppLayout.module.css';
 import { HeaderSlotContext } from './headerSlot';
 
@@ -28,10 +29,13 @@ export function AppLayout() {
           </Link>
           {user && (
             <div className={styles.me}>
-              <span className={styles.meName}>
-                <span className={styles.name}>{user.displayName}</span>{' '}
-                <span className={styles.handle}>@{user.username}</span>
-              </span>
+              <Link to={`/users/${encodeURIComponent(user.username)}`} className={styles.meLink}>
+                <Avatar user={user} size={28} />
+                <span className={styles.meName}>
+                  <span className={styles.name}>{user.displayName}</span>{' '}
+                  <span className={styles.handle}>@{user.username}</span>
+                </span>
+              </Link>
               <button
                 type="button"
                 className={styles.logout}

@@ -297,6 +297,32 @@ describe('TimelinePage 新着のお知らせ（F-25）', () => {
     expect(screen.queryByRole('button', { name: /新しい投稿 .* を表示/ })).not.toBeInTheDocument();
   });
 
+  it('[×] で消したあとタブを往復したら、件数が前より少なくてもお知らせを出す', async () => {
+    const user = userEvent.setup();
+    let count = 3;
+    stubApi({
+      ...AUTH,
+      'GET /api/posts': page([FIRST]),
+      'GET /api/posts?tab=following': page([]),
+      'GET /api/posts/new-count?after=head-1': () => ({ status: 200, body: { count } }),
+    });
+    renderApp('/');
+    await screen.findByText('最初からある投稿');
+    await waitInterval();
+    await user.click(await screen.findByRole('button', { name: 'お知らせを閉じる' }));
+
+    await user.click(screen.getByRole('link', { name: 'フォロー中' }));
+    await screen.findByText('フォロー中のユーザーの投稿はまだありません。');
+    await user.click(screen.getByRole('link', { name: 'すべて' }));
+    await screen.findByText('最初からある投稿');
+    count = 1;
+    await waitInterval();
+
+    expect(
+      await screen.findByRole('button', { name: '↑ 新しい投稿 1 件を表示' }),
+    ).toBeInTheDocument();
+  });
+
   it('投稿詳細に移ったら問い合わせをやめる', async () => {
     const user = userEvent.setup();
     const fetchMock = stubApi({

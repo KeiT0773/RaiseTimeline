@@ -6,6 +6,7 @@ import { FlashProvider } from './flash/FlashProvider';
 import { AppLayout } from './layout/AppLayout';
 import { LoginPage } from './pages/LoginPage';
 import { PostDetailPage } from './pages/PostDetailPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { SignupPage } from './pages/SignupPage';
 import { TimelinePage } from './pages/TimelinePage';
 
@@ -41,6 +42,7 @@ export function AppRoutes() {
           >
             <Route index element={<TimelinePage />} />
             <Route path="posts/:id" element={<PostDetailPage />} />
+            <Route path="users/:username" element={<ProfilePage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -32,12 +32,18 @@ public class PostService {
 		this.postMapper = postMapper;
 	}
 
-	/**
-	 * タイムラインの 1 ページ分（F-05, F-06, F-21）。
-	 * 続きがあるかを知るため 1 件多く取り、多かった分は返さない。
-	 */
+	/** タイムラインの 1 ページ分（F-05, F-06, F-21）。 */
 	public TimelineResponse timeline(long currentUserId, boolean followingOnly, TimelineCursor before) {
-		List<PostRow> rows = postMapper.findTimeline(currentUserId, followingOnly, before, PAGE_SIZE + 1);
+		return toPage(postMapper.findTimeline(currentUserId, followingOnly, before, PAGE_SIZE + 1), currentUserId);
+	}
+
+	/** 1 人のユーザーの投稿の 1 ページ分（プロフィール。profile.md F-16）。 */
+	public TimelineResponse postsByAuthor(long currentUserId, long authorId, TimelineCursor before) {
+		return toPage(postMapper.findByAuthor(currentUserId, authorId, before, PAGE_SIZE + 1), currentUserId);
+	}
+
+	/** 1 ページ分の応答にする。続きがあるかを知るため 1 件多く取った行を受け取り、多かった分は返さない。 */
+	private static TimelineResponse toPage(List<PostRow> rows, long currentUserId) {
 		boolean hasNext = rows.size() > PAGE_SIZE;
 		List<PostRow> page = hasNext ? rows.subList(0, PAGE_SIZE) : rows;
 

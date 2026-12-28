@@ -22,6 +22,12 @@ export function formatAbsolute(iso: string): string {
   return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}`;
 }
 
+/** 年月 YYYY年M月（プロフィールの登録日） */
+export function formatYearMonth(iso: string): string {
+  const p = parts(new Date(iso));
+  return `${p.year}年${Number(p.month)}月`;
+}
+
 /** 相対表示（一覧）。「たった今」「3分前」「2時間前」、1 日以上前は日付 YYYY/MM/DD */
 export function formatRelative(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);

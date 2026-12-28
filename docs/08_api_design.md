@@ -5,12 +5,12 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | RaiseTimeline API 設計書 |
-| 版数 | 1.3 |
+| 版数 | 1.4 |
 | 作成日 | 2026-11-22 |
 | 最終更新日 | 2026-12-28 |
-| ステータス | 作成中（認証・タイムライン・投稿・いいね・コメントの API。他の API は各機能の実装時に追加する） |
+| ステータス | 作成中（認証・タイムライン・投稿・いいね・コメント・プロフィール表示の API。他の API は各機能の実装時に追加する） |
 | 上位文書 | [要件定義書](01_requirements.md)、[機能一覧](02_features.md) 5.2 |
-| 関連文書 | [機能別要件書：ログイン（認証）](features/auth.md)、[タイムライン](features/timeline.md)、[投稿](features/post.md)、[いいね](features/like.md)、[コメント](features/comment.md)、[ER図・テーブル定義](04_er_diagram.md)、[技術スタック](05_tech_stack.md) |
+| 関連文書 | [機能別要件書：ログイン（認証）](features/auth.md)、[タイムライン](features/timeline.md)、[投稿](features/post.md)、[いいね](features/like.md)、[コメント](features/comment.md)、[プロフィール](features/profile.md)、[ER図・テーブル定義](04_er_diagram.md)、[技術スタック](05_tech_stack.md) |
 
 本書は、バックエンド（Spring Boot）が画面（React）に提供する HTTP API の要求・応答の形を定める。機能一覧 5.2 の API 一覧（案）のうち、実装したものから正式な定義を本書に移す。
 
@@ -22,6 +22,7 @@
 | 1.1 | 2026-12-12 | タイムライン・投稿の API（4.）を定義。2.4 の 403 に他人のデータの変更を、400 に一覧のカーソルの誤りを追加 |
 | 1.2 | 2026-12-28 | いいねの API（5.）を定義 |
 | 1.3 | 2026-12-28 | コメントの API（6.）を定義 |
+| 1.4 | 2026-12-28 | プロフィール表示の API（7.）を定義 |
 
 ---
 
@@ -398,3 +399,59 @@
 | 成功 | 204 | なし |
 | 他人のコメント（自分の投稿に付いたものを含む） | 403 | ProblemDetail（`detail`：「このコメントを削除する権限がありません」） |
 | 存在しない（削除済みを含む） | 404 | ProblemDetail（`detail`：「このコメントは既に削除されています」） |
+
+---
+
+## 7. プロフィール
+
+| メソッド | パス | 内容 | ログイン | 機能 ID |
+| --- | --- | --- | --- | --- |
+| GET | `/api/users/{username}` | プロフィール（件数・フォローの状態を含む） | 必要 | F-16, F-20 |
+| GET | `/api/users/{username}/posts?before=` | そのユーザーの投稿一覧（20 件） | 必要 | F-16 |
+
+`{username}` は大文字と小文字を区別しない。
+
+### 7.1 `GET /api/users/{username}`
+
+```json
+{
+  "id": 5,
+  "username": "Hanako",
+  "displayName": "山田花子",
+  "bio": "Rails 勉強中です。",
+  "createdAt": "2026-11-22T06:47:16.123456Z",
+  "postsCount": 12,
+  "followingCount": 8,
+  "followersCount": 15,
+  "followedByMe": false,
+  "followsMe": true,
+  "me": false
+}
+```
+
+| 項目 | 型 | 内容 |
+| --- | --- | --- |
+| `bio` | string / null | 自己紹介。未設定なら `null`。画面はエスケープして表示し、改行を反映する |
+| `createdAt` | string | 登録日時（UTC） |
+| `postsCount` | number | 投稿数 |
+| `followingCount` / `followersCount` | number | フォロー数（このユーザーがフォローしている人数）・フォロワー数 |
+| `followedByMe` | boolean | ログイン中の利用者が、このユーザーをフォローしているか |
+| `followsMe` | boolean | このユーザーが、ログイン中の利用者をフォローしているか。true なら「フォローされています」を表示する |
+| `me` | boolean | ログイン中の利用者自身か |
+
+メールアドレスは返さない。
+
+| 結果 | ステータス | 本文 |
+| --- | --- | --- |
+| 成功 | 200 | 上の形 |
+| ユーザーが存在しない | 404 | ProblemDetail（`detail`：「このユーザーは存在しません」） |
+
+### 7.2 `GET /api/users/{username}/posts?before=<カーソル>`
+
+応答の形・並び順・`before` の意味は、タイムライン（4.2）と同じ。
+
+| 結果 | ステータス | 本文 |
+| --- | --- | --- |
+| 成功 | 200 | 4.2 と同じ形 |
+| カーソルの形式の誤り | 400 | ProblemDetail |
+| ユーザーが存在しない | 404 | ProblemDetail（`detail`：「このユーザーは存在しません」） |
