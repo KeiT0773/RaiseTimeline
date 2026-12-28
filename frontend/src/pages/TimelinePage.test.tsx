@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { reachEnd } from '../test/intersectionObserver';
+import { isWatchingEnd, reachEnd } from '../test/intersectionObserver';
 import { stubApi } from '../test/fakeApi';
 import { makePost, ME, page } from '../test/posts';
 import { renderApp } from '../test/renderApp';
@@ -174,15 +174,16 @@ describe('TimelinePage 無限スクロール（F-06）', () => {
     await screen.findByText('投稿 45');
     expect(articles()).toHaveLength(20);
 
-    reachEnd();
+    await reachEnd();
     await screen.findByText('投稿 6');
     expect(articles()).toHaveLength(40);
 
-    reachEnd();
+    await reachEnd();
     await screen.findByText('投稿 1');
     expect(articles()).toHaveLength(45);
 
-    reachEnd();
+    // 続きが無いので、末尾まで来ても読み込まない
+    await waitFor(() => expect(isWatchingEnd()).toBe(false));
     expect(calls(fetchMock).filter((call) => call.startsWith('GET /api/posts'))).toEqual([
       'GET /api/posts',
       'GET /api/posts?before=c1',
@@ -201,7 +202,7 @@ describe('TimelinePage 無限スクロール（F-06）', () => {
     renderApp('/');
     await screen.findByText('投稿 45');
 
-    reachEnd();
+    await reachEnd();
     expect(await screen.findByText('読み込めませんでした。')).toBeInTheDocument();
 
     fail = false;

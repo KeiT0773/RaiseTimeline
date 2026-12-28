@@ -31,8 +31,14 @@ function setScrollY(y: number) {
   Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
 }
 
+/** 問い合わせのタイマーが登録されるのを待つ。投稿が表示された直後は、まだ登録されていないことがある */
+async function timerStarted() {
+  await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+}
+
 /** 30 秒進める */
 async function waitInterval() {
+  await timerStarted();
   await act(async () => {
     vi.advanceTimersByTime(POLL_INTERVAL_MS);
   });
@@ -300,11 +306,14 @@ describe('TimelinePage 新着のお知らせ（F-25）', () => {
       'GET /api/posts/new-count?after=head-1': { status: 200, body: { count: 0 } },
     });
     renderApp('/');
-    await user.click(await screen.findByText('最初からある投稿'));
+    await screen.findByText('最初からある投稿');
+    await timerStarted();
+    await user.click(screen.getByText('最初からある投稿'));
     await screen.findByRole('button', { name: '← 戻る' });
 
-    await waitInterval();
-
+    // タイマーが片付いていて、30 秒進めても問い合わせない
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(0));
+    vi.advanceTimersByTime(POLL_INTERVAL_MS);
     expect(countCalls(fetchMock)).toBe(0);
   });
 });
