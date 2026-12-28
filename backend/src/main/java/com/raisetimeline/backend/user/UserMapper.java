@@ -22,6 +22,9 @@ public interface UserMapper {
 
 	User findById(@Param("id") long id);
 
+	/** 表示名と自己紹介を書き換える（自己紹介は null なら未設定）。 */
+	void updateProfile(@Param("id") long id, @Param("displayName") String displayName, @Param("bio") String bio);
+
 	/** ユーザー名から ID を求める（大文字と小文字を区別しない）。無ければ null。 */
 	Long findIdByUsername(@Param("username") String username);
 

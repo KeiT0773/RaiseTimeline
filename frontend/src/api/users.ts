@@ -35,3 +35,8 @@ export function fetchUserPosts(username: string, before?: string | null): Promis
   const query = before ? `?before=${encodeURIComponent(before)}` : '';
   return apiFetch<TimelinePage>(`${userPath(username)}/posts${query}`);
 }
+
+/** 自分の表示名・自己紹介を更新する。bio を空にすると未設定になる */
+export function updateProfile(input: { displayName: string; bio: string }): Promise<Profile> {
+  return apiFetch<Profile>('/api/me/profile', { method: 'PATCH', body: input });
+}

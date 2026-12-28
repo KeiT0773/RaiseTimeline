@@ -28,6 +28,15 @@
     SELECT <include refid="columns"/> FROM users WHERE id = #{id}
   </select>
 
+  <!-- bio は null（未設定）になり得る。型を示さないと、JDBC に null を渡すときに型が決まらない -->
+  <update id="updateProfile">
+    UPDATE users
+    SET display_name = #{displayName},
+        bio = #{bio, jdbcType=VARCHAR},
+        updated_at = now()
+    WHERE id = #{id}
+  </update>
+
   <select id="findIdByUsername" resultType="java.lang.Long">
     SELECT id FROM users WHERE lower(username) = lower(#{username})
   </select>
