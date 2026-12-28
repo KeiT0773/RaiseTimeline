@@ -20,6 +20,14 @@ public interface PostMapper {
 	List<PostRow> findTimeline(@Param("currentUserId") long currentUserId, @Param("followingOnly") boolean followingOnly,
 			@Param("before") TimelineCursor before, @Param("limit") int limit);
 
+	/**
+	 * 1 人のユーザーの投稿を 1 ページ分、新しい順に取る（プロフィール。ER図・テーブル定義 3.3）。
+	 *
+	 * @param before この位置より古いものを取る。null なら先頭から
+	 */
+	List<PostRow> findByAuthor(@Param("currentUserId") long currentUserId, @Param("authorId") long authorId,
+			@Param("before") TimelineCursor before, @Param("limit") int limit);
+
 	/** 1 件取る。無ければ null。 */
 	PostRow findById(@Param("id") long id, @Param("currentUserId") long currentUserId);
 

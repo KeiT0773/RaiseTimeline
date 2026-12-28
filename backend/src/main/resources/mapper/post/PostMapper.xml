@@ -64,6 +64,16 @@
     LIMIT #{limit}
   </select>
 
+  <select id="findByAuthor" resultMap="postRow">
+    <include refid="selectPostRow"/>
+    WHERE p.user_id = #{authorId}
+      <if test="before != null">
+        AND (p.created_at, p.id) &lt; (#{before.createdAt}, #{before.id})
+      </if>
+    ORDER BY p.created_at DESC, p.id DESC
+    LIMIT #{limit}
+  </select>
+
   <select id="findById" resultMap="postRow">
     <include refid="selectPostRow"/>
     WHERE p.id = #{id}

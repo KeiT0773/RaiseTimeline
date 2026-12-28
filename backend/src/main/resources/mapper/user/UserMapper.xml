@@ -28,4 +28,46 @@
     SELECT <include refid="columns"/> FROM users WHERE id = #{id}
   </select>
 
+  <select id="findIdByUsername" resultType="java.lang.Long">
+    SELECT id FROM users WHERE lower(username) = lower(#{username})
+  </select>
+
+  <!-- 並びは ProfileRow と同じ。プリミティブは "_long" "_boolean" と書く（PostMapper.xml の注記） -->
+  <resultMap id="profileRow" type="com.raisetimeline.backend.user.ProfileRow">
+    <constructor>
+      <arg column="id" javaType="_long"/>
+      <arg column="username" javaType="String"/>
+      <arg column="display_name" javaType="String"/>
+      <arg column="bio" javaType="String"/>
+      <arg column="created_at" javaType="java.time.OffsetDateTime"/>
+      <arg column="posts_count" javaType="_long"/>
+      <arg column="following_count" javaType="_long"/>
+      <arg column="followers_count" javaType="_long"/>
+      <arg column="followed_by_me" javaType="_boolean"/>
+      <arg column="follows_me" javaType="_boolean"/>
+    </constructor>
+  </resultMap>
+
+  <select id="findProfile" resultMap="profileRow">
+    SELECT
+      u.id,
+      u.username,
+      u.display_name,
+      u.bio,
+      u.created_at,
+      (SELECT COUNT(*) FROM posts   p WHERE p.user_id     = u.id) AS posts_count,
+      (SELECT COUNT(*) FROM follows f WHERE f.follower_id = u.id) AS following_count,
+      (SELECT COUNT(*) FROM follows f WHERE f.followed_id = u.id) AS followers_count,
+      EXISTS (
+        SELECT 1 FROM follows f2
+        WHERE f2.follower_id = #{currentUserId} AND f2.followed_id = u.id
+      ) AS followed_by_me,
+      EXISTS (
+        SELECT 1 FROM follows f3
+        WHERE f3.follower_id = u.id AND f3.followed_id = #{currentUserId}
+      ) AS follows_me
+    FROM users u
+    WHERE lower(u.username) = lower(#{username})
+  </select>
+
 </mapper>

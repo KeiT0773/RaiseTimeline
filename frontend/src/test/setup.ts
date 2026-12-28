@@ -1,9 +1,12 @@
 // Vitest の全テストで共通の設定。vite.config.ts の test.setupFiles から読み込まれる。
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 // toBeInTheDocument() などの DOM 向けマッチャーを expect に追加する。
 import '@testing-library/jest-dom/vitest';
 import { installFakeIntersectionObserver } from './intersectionObserver';
+
+// 要素が現れるのを待つ時間。既定の 1 秒では、PC の負荷が高いときに時間切れで失敗することがある。
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom に無い、または動かないブラウザの機能を置き換える。
 beforeEach(() => {

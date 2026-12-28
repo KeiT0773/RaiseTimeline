@@ -2,7 +2,7 @@ import styles from './Avatar.module.css';
 
 type Props = {
   user: { id: number; displayName: string };
-  /** 直径（px）。一覧は 40、詳細は 48（画面設計 SC-03・SC-04） */
+  /** 直径（px）。場所ごとの大きさは profile.md 3. */
   size: number;
 };
 

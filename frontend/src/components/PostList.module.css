@@ -1,0 +1,35 @@
+/* mock/style.css の「レイアウト」（.empty・.more）から移したもの。一覧の下や、一覧の代わりに出す文言に使う */
+.message {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.message p,
+.more p {
+  margin: 0 0 12px;
+}
+
+.more {
+  margin: 0;
+  padding: 12px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.outline {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.outline:hover {
+  background: var(--hover);
+}

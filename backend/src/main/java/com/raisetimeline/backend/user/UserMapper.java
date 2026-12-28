@@ -22,4 +22,14 @@ public interface UserMapper {
 
 	User findById(@Param("id") long id);
 
+	/** ユーザー名から ID を求める（大文字と小文字を区別しない）。無ければ null。 */
+	Long findIdByUsername(@Param("username") String username);
+
+	/**
+	 * プロフィールと件数・フォローの状態を取る（ER図・テーブル定義 3.4）。ユーザー名の大文字と小文字は区別しない。無ければ null。
+	 *
+	 * @param currentUserId ログイン中の利用者。フォローの状態を調べるのに使う
+	 */
+	ProfileRow findProfile(@Param("username") String username, @Param("currentUserId") long currentUserId);
+
 }
