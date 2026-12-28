@@ -61,6 +61,12 @@ cd frontend
 npm run check
 ```
 
+バックエンドのテストは、開発用（`raisetimeline`）とは別のデータベース `raisetimeline_test` を使います。最初の `docker compose up -d` で自動で作られます。以前からデータベースを使っていて「database "raisetimeline_test" does not exist」と出るときは、リポジトリのルートで一度だけ次を実行します（開発用のデータは消えません）。
+
+```bash
+docker compose exec db createdb -U raisetimeline raisetimeline_test
+```
+
 ## 使い方
 
 ログインしていないと、ログイン画面と新規登録画面以外は開けません。ほかのユーザーの操作で、読んでいる一覧が勝手に書き換わることはありません。新しい投稿があると、タイムラインの上に [新しい投稿 N 件を表示] が出ます。
@@ -350,6 +356,7 @@ RaiseTimeline/
 ├── mock/             HTML / CSS / JS だけの静的モック（index.html を開くだけで動く）
 ├── backend/          Spring Boot アプリケーション
 ├── frontend/         React アプリケーション
+├── docker/           PostgreSQL の初回起動時に実行する SQL
 ├── compose.yaml      ローカル開発用の PostgreSQL
 ├── CLAUDE.md         Claude Code が従うルール
 ├── .editorconfig     エディタの共通設定
