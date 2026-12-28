@@ -1,0 +1,45 @@
+/* mock/style.css の「フォローボタン」から移したもの */
+.button {
+  flex: none;
+  min-width: 112px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.follow {
+  background: var(--primary);
+  color: #fff;
+}
+
+.follow:hover {
+  background: var(--primary-hover);
+}
+
+.following {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* [フォロー中] は、マウスを乗せると [フォロー解除] に変わる */
+.whenHover {
+  display: none;
+}
+
+.following:hover {
+  border-color: var(--danger);
+  background: var(--error-bg);
+  color: var(--danger);
+}
+
+.following:hover .whenNormal {
+  display: none;
+}
+
+.following:hover .whenHover {
+  display: inline;
+}

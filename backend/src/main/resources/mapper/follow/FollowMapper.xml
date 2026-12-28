@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- follows の SQL。パラメーターはすべて #{}（プレースホルダ）で渡す。 -->
+<mapper namespace="com.raisetimeline.backend.follow.FollowMapper">
+
+  <!-- 同じ要求が同時に届いても、一意制約（follower_id + followed_id）で 1 行だけになり、エラーにもならない -->
+  <insert id="insertIfAbsent">
+    INSERT INTO follows (follower_id, followed_id)
+    VALUES (#{followerId}, #{followedId})
+    ON CONFLICT (follower_id, followed_id) DO NOTHING
+  </insert>
+
+  <delete id="delete">
+    DELETE FROM follows WHERE follower_id = #{followerId} AND followed_id = #{followedId}
+  </delete>
+
+  <select id="countFollowers" resultType="_long">
+    SELECT COUNT(*) FROM follows WHERE followed_id = #{userId}
+  </select>
+
+</mapper>
