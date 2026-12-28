@@ -4,6 +4,8 @@
 export const POST_MAX_LENGTH = 280;
 /** コメントの本文の上限（comment.md 5.） */
 export const COMMENT_MAX_LENGTH = 280;
+/** 自己紹介の上限（profile.md 5.） */
+export const BIO_MAX_LENGTH = 160;
 
 /**
  * 文字数を数える。前後の空白を除き、Unicode のコードポイント単位で数える（絵文字も 1 文字）。

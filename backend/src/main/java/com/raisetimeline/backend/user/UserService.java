@@ -9,7 +9,7 @@ import com.raisetimeline.backend.post.TimelineCursor;
 import com.raisetimeline.backend.post.TimelineResponse;
 
 /**
- * プロフィールの表示（profile.md F-16、follow.md F-20）。ユーザー名の大文字と小文字は区別しない。
+ * プロフィールの表示・編集（profile.md F-16・F-18、follow.md F-20）。ユーザー名の大文字と小文字は区別しない。
  */
 @Service
 @Transactional(readOnly = true)
@@ -45,6 +45,21 @@ public class UserService {
 	 */
 	public TimelineResponse posts(long currentUserId, String username, TimelineCursor before) {
 		return postService.postsByAuthor(currentUserId, findId(username), before);
+	}
+
+	/**
+	 * 自分の表示名・自己紹介を更新し、更新後のプロフィールを返す（F-18）。
+	 *
+	 * @throws NotFoundException トークンは有効でも、ユーザーが削除されているとき
+	 */
+	@Transactional
+	public ProfileResponse updateProfile(long currentUserId, ProfileRequest request) {
+		User user = userMapper.findById(currentUserId);
+		if (user == null) {
+			throw new NotFoundException(NOT_FOUND);
+		}
+		userMapper.updateProfile(currentUserId, request.displayName(), request.bio());
+		return profile(currentUserId, user.getUsername());
 	}
 
 	/**

@@ -1,0 +1,90 @@
+/* 見出しの行。入力欄の見た目は AuthForm.module.css を使う */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.back {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.form {
+  padding: 16px;
+}
+
+.label {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.username {
+  margin: 0;
+  color: var(--muted);
+}
+
+.bio {
+  display: block;
+  min-height: 96px;
+  resize: vertical;
+}
+
+.counter {
+  margin-top: 4px;
+  text-align: right;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.save,
+.cancel {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.save {
+  background: var(--primary);
+  color: #fff;
+}
+
+.save:not(:disabled):hover {
+  background: var(--primary-hover);
+}
+
+.save:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cancel {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.cancel:hover {
+  background: var(--hover);
+}

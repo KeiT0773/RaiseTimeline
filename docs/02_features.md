@@ -5,9 +5,9 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | RaiseTimeline 機能一覧 |
-| 版数 | 2.3 |
+| 版数 | 2.4 |
 | 作成日 | 2026-11-14 |
-| 最終更新日 | 2026-12-12 |
+| 最終更新日 | 2026-12-28 |
 | ステータス | 作成中 |
 | 上位文書 | [要件定義書](01_requirements.md) |
 | 関連文書 | [機能別要件書](features/)、[画面設計](03_screens.md)、[ER図・テーブル定義](04_er_diagram.md) |
@@ -25,6 +25,7 @@
 | 2.1 | 2026-11-22 | F-16・F-18 の概要と `PATCH /api/me/profile` にアイコンを追加 |
 | 2.2 | 2026-11-22 | ログイン状態を JWT で持つ方式に変更したことに合わせ、F-03 の概要を変更し、`POST /api/auth/refresh` を追加 |
 | 2.3 | 2026-12-12 | 投稿編集（F-24）・新着のお知らせ（F-25）を追加。F-06 を無限スクロールに変更。権限マトリクスに投稿編集、API に `PATCH /api/posts/{id}` と `GET /api/posts/new-count` を追加 |
+| 2.4 | 2026-12-28 | `PATCH /api/me/profile` に、アイコンの実装までは JSON で送ることを追記 |
 
 ---
 
@@ -138,7 +139,7 @@
 | DELETE | `/api/posts/{id}/like` | いいね取り消し | F-14 |
 | GET | `/api/users/{username}` | プロフィール（件数・フォロー状態を含む） | F-16, F-20 |
 | GET | `/api/users/{username}/posts?before=<カーソル>` | プロフィールの投稿一覧（20 件） | F-16 |
-| PATCH | `/api/me/profile` | 自分のプロフィールの更新（表示名・自己紹介・アイコン、`multipart/form-data`） | F-18 |
+| PATCH | `/api/me/profile` | 自分のプロフィールの更新（表示名・自己紹介・アイコン、`multipart/form-data`。アイコンの実装までは表示名と自己紹介だけの JSON） | F-18 |
 | POST | `/api/users/{username}/follow` | フォロー | F-19 |
 | DELETE | `/api/users/{username}/follow` | フォロー解除 | F-19 |
 | GET | `/api/users/search?q=<検索語>&page=<n>` | ユーザー検索（20 件） | F-22 |

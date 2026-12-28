@@ -36,6 +36,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback((u: User) => setUser(u), []);
 
+  // 保存の応答を待つ間にログアウトしていたら、ログイン中の状態に戻さない
+  const updateUser = useCallback((u: User) => setUser((prev) => prev && u), []);
+
   const signOut = useCallback(async () => {
     try {
       await logout();
@@ -46,8 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, signIn, signOut }),
-    [user, loading, signIn, signOut],
+    () => ({ user, loading, signIn, updateUser, signOut }),
+    [user, loading, signIn, updateUser, signOut],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

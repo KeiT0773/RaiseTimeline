@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchProfile, fetchUserPosts, type Profile } from '../api/users';
 import { Avatar } from '../components/Avatar';
@@ -71,7 +71,11 @@ function ProfileContent({ username }: { username: string }) {
             <span className={styles.handle}>@{profile.username}</span>
             {profile.followsMe && <span className={styles.badge}>フォローされています</span>}
           </div>
-          {!profile.me && (
+          {profile.me ? (
+            <Link to="/settings/profile" className={listStyles.outline}>
+              プロフィールを編集
+            </Link>
+          ) : (
             <FollowButton
               user={profile}
               onChange={(state) => setProfile((prev) => prev && { ...prev, ...state })}
