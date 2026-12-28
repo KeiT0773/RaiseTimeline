@@ -3,13 +3,14 @@ import { useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import { fetchProfile, fetchUserPosts, type Profile } from '../api/users';
 import { Avatar } from '../components/Avatar';
+import { FollowButton } from '../components/FollowButton';
 import { PostList } from '../components/PostList';
 import listStyles from '../components/PostList.module.css';
 import { usePostList } from '../hooks/usePostList';
 import { formatYearMonth } from '../lib/time';
 import styles from './ProfilePage.module.css';
 
-/** プロフィール画面（SC-05。profile.md F-16、follow.md F-20）。別のユーザーに移ったら作り直す。 */
+/** プロフィール画面（SC-05。profile.md F-16、follow.md F-19・F-20）。別のユーザーに移ったら作り直す。 */
 export function ProfilePage() {
   const { username = '' } = useParams();
   return <ProfileContent key={username} username={username} />;
@@ -70,6 +71,12 @@ function ProfileContent({ username }: { username: string }) {
             <span className={styles.handle}>@{profile.username}</span>
             {profile.followsMe && <span className={styles.badge}>フォローされています</span>}
           </div>
+          {!profile.me && (
+            <FollowButton
+              user={profile}
+              onChange={(state) => setProfile((prev) => prev && { ...prev, ...state })}
+            />
+          )}
         </div>
         {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
         <p className={styles.since}>{formatYearMonth(profile.createdAt)}から利用しています</p>
