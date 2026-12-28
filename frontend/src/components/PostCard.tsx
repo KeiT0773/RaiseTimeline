@@ -5,6 +5,7 @@ import { deletePost, type Post } from '../api/posts';
 import { useFlash } from '../flash/useFlash';
 import { formatAbsolute, formatRelative } from '../lib/time';
 import { Avatar } from './Avatar';
+import { LikeButton } from './LikeButton';
 import { PostEditor } from './PostEditor';
 import styles from './PostCard.module.css';
 
@@ -14,14 +15,14 @@ type Props = {
   post: Post;
   /** list：タイムラインの 1 件（SC-03）。detail：投稿詳細（SC-04） */
   variant: 'list' | 'detail';
-  /** 本文を編集した */
-  onChange: (post: Post) => void;
+  /** 投稿が変わった（本文の編集・いいね）。変わった項目だけを渡す */
+  onChange: (id: number, changes: Partial<Post>) => void;
   /** 削除した、または既に削除されていた */
   onRemove: (id: number) => void;
 };
 
 /**
- * 投稿カード（timeline.md F-05、post.md F-09・F-10・F-24）。
+ * 投稿カード（timeline.md F-05、post.md F-09・F-10・F-24、like.md F-14・F-15）。
  * 本文はテキストとして描画する（React がエスケープするため、HTML は実行されない）。
  */
 export function PostCard({ post, variant, onChange, onRemove }: Props) {
@@ -98,7 +99,7 @@ export function PostCard({ post, variant, onChange, onRemove }: Props) {
       post={post}
       onSaved={(saved) => {
         setEditing(false);
-        onChange(saved);
+        onChange(post.id, { content: saved.content, edited: saved.edited });
         flash('投稿を更新しました');
       }}
       onCancel={() => setEditing(false)}
@@ -121,14 +122,11 @@ export function PostCard({ post, variant, onChange, onRemove }: Props) {
         <span aria-hidden="true">💬</span>
         <span aria-hidden="true">{post.commentsCount}</span>
       </Link>
-      {/* いいねの操作（F-14）は、いいね機能を作るときに足す。今は件数と状態だけを表示する */}
-      <span
-        className={`${styles.action} ${post.likedByMe ? styles.liked : ''}`}
-        aria-label={`いいね ${post.likesCount} 件`}
-      >
-        <span aria-hidden="true">{post.likedByMe ? '♥' : '♡'}</span>
-        <span aria-hidden="true">{post.likesCount}</span>
-      </span>
+      <LikeButton
+        post={post}
+        onChange={(state) => onChange(post.id, state)}
+        onGone={() => onRemove(post.id)}
+      />
     </div>
   );
 

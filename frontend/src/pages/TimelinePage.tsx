@@ -170,8 +170,8 @@ export function TimelinePage() {
     showLatest();
   }
 
-  const handleChange = useCallback((updated: Post) => {
-    setPosts((prev) => prev.map((post) => (post.id === updated.id ? updated : post)));
+  const handleChange = useCallback((id: number, changes: Partial<Post>) => {
+    setPosts((prev) => prev.map((post) => (post.id === id ? { ...post, ...changes } : post)));
   }, []);
 
   const handleRemove = useCallback((id: number) => {
