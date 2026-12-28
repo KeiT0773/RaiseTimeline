@@ -28,6 +28,8 @@ cd backend && ./gradlew check
 | `-Werror` | コンパイル成功 | 警告の原因を直す。`@SuppressWarnings` は理由をコメントに書く |
 | テスト（`./gradlew test`） | 全通過 | テストを消して通さない |
 
+バックエンドのテストは、開発用とは別のデータベース `raisetimeline_test` に接続する。「does not exist」で失敗したら、README「検査・テスト」のコマンドで作る。
+
 Docker Desktop が止まっていて DB を起動できないときは、スキル `start-dev-servers` の手順に従う。DB 無しではバックエンドのテストは実行できないので、「テストは未実行」と明記して報告する。
 
 ## 2. 文書との突き合わせ

@@ -5,9 +5,9 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | RaiseTimeline 技術スタック |
-| 版数 | 2.1 |
+| 版数 | 2.2 |
 | 作成日 | 2026-11-15 |
-| 最終更新日 | 2026-11-22 |
+| 最終更新日 | 2026-12-28 |
 | ステータス | 作成中 |
 | 上位文書 | [要件定義書](01_requirements.md) |
 | 関連文書 | [機能一覧](02_features.md)、[画面設計](03_screens.md)、[ER図・テーブル定義](04_er_diagram.md)、[インフラ構成（案）](06_infra_design.md) |
@@ -23,6 +23,7 @@
 | 1.0 | 2026-11-15 | 初版作成。TaskManagement と同じ React + Spring Boot + PostgreSQL の構成とし、本プロジェクトで新たに必要なもの（認証、画像の保存、画面の切り替え）を追加 |
 | 2.0 | 2026-11-22 | DB アクセスを Spring Data JPA から MyBatis に変更。雛形の作成に合わせて、各技術の版数を目安から導入した版に確定 |
 | 2.1 | 2026-11-22 | ログイン状態をセッションから JWT（HttpOnly Cookie）に変更。3. の「認証・認可」を書き換え、「JWT の発行・検証」を追加。8. No.2（セッションの保存先）を不要として削除 |
+| 2.2 | 2026-12-28 | テストの接続先を、開発用と分けたデータベース（`raisetimeline_test`）に変更 |
 
 ---
 
@@ -67,7 +68,7 @@ TaskManagement と同じ技術を使い、同じ技術でより複雑なアプ�
 | 画像の保存（開発時） | ローカルのディスク（`backend/storage/`） | 開発時は AWS に接続せずに動かせるよう、保存先を設定（Spring のプロファイル）で切り替える。保存処理はインターフェースにし、ディスク用と S3 用の 2 つの実装を用意する |
 | 画像の処理 | 保留（8. No.1） | EXIF（位置情報など）の除去と、サムネイル（縮小版）の作成に使う。候補は Java 標準の `ImageIO` と、その上で動く Thumbnailator（縮小）・TwelveMonkeys ImageIO（WebP の読み込み） |
 | コード検査 | Checkstyle + javac `-Xlint:all -Werror` | TaskManagement と同じ構成。ルールファイルも TaskManagement の `backend/config/checkstyle/checkstyle.xml` を流用する。`./gradlew check` で実行される |
-| テスト | JUnit 5 + Spring Boot Test + Spring Security Test + MyBatis Spring Boot Test | Spring Boot に同梱（MyBatis のテスト用スターターは MyBatis の Mapper 単位のテスト用）。ログインが必要な API のテストには Spring Security Test（`@WithMockUser` など）を使う。テストは compose の PostgreSQL に接続して実行する |
+| テスト | JUnit 5 + Spring Boot Test + Spring Security Test + MyBatis Spring Boot Test | Spring Boot に同梱（MyBatis のテスト用スターターは MyBatis の Mapper 単位のテスト用）。ログインが必要な API のテストには Spring Security Test（`@WithMockUser` など）を使う。テストは compose の PostgreSQL の、開発用とは別のデータベース（`raisetimeline_test`）に接続して実行する。開発用のデータがテストの結果に影響しないようにするため |
 
 ---
 
@@ -133,6 +134,7 @@ RaiseTimeline/
 │   └── features/  機能別要件書
 ├── backend/       Spring Boot アプリケーション
 ├── frontend/      React アプリケーション
+├── docker/        PostgreSQL の初回起動時に実行する SQL
 ├── infra/         AWS の構成（作成するかは未定）
 └── compose.yaml   ローカル開発用の PostgreSQL
 ```
